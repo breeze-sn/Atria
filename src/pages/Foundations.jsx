@@ -115,10 +115,17 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
   }}>Open foundation <ArrowUpRight size={13}/></button>
  </article>;
 }
-function foundationResourceCss(category,resource){
- if(category.id==='colour')return ':root {\n'+resource.colors.map(([name,value])=>'  --color-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+value+';').join('\n')+'\n}';
- if(category.id==='typography')return ':root {\n'+resource.items.map(([name,size,weight,lineHeight])=>'  --font-'+name.toLowerCase()+': '+size+'px;\n  --font-weight-'+name.toLowerCase()+': '+weight+';\n  --line-height-'+name.toLowerCase()+': '+lineHeight+';').join('\n')+'\n}';
- return ':root {\n'+resource.items.map((value,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+['none','small','medium','large','pill'][i])+': '+value+(category.id==='spacing'?'px':'px')+';').join('\n')+'\n}';
+function foundationResourceCss(category,resource,values){
+ if(category.id==='colour'){
+   const colors=values?values.map(v=>[v.name,v.value]):resource.colors;
+   return ':root {\n'+colors.map(([name,value])=>'  --color-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+value+';').join('\n')+'\n}';
+ }
+ if(category.id==='typography'){
+   const items=values?values.map(v=>[v.name,v.size,v.weight,v.lineHeight]):resource.items;
+   return ':root {\n'+items.map(([name,size,weight,lineHeight])=>'  --font-'+name.toLowerCase()+': '+size+'px;\n  --font-weight-'+name.toLowerCase()+': '+weight+';\n  --line-height-'+name.toLowerCase()+': '+lineHeight+';').join('\n')+'\n}';
+ }
+ const items=values?values.map(v=>v.value):resource.items;
+ return ':root {\n'+items.map((value,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+['none','small','medium','large','pill'][i])+': '+value+(category.id==='spacing'?'px':'px')+';').join('\n')+'\n}';
 }
 function FoundationsLibrary(){
  const navigate=useNavigate();const [selected,setSelected]=useState({});
@@ -139,7 +146,7 @@ function FoundationsLibrary(){
      {category.resources.map(resource=><ResourceCard key={resource.id} resource={resource} category={category} selected={(selected[category.id]||[]).includes(resource.id)} onSelect={()=>setSelected(old=>({...old,[category.id]:(old[category.id]||[]).includes(resource.id)?old[category.id].filter(id=>id!==resource.id):[...(old[category.id]||[]),resource.id]}))} onClick={()=>navigate('/explore/foundations/'+category.id+'/'+resource.id)} isDark={isDark}/>)}
    </div>
    <div style={{display:'flex',justifyContent:'flex-end',marginTop:10}}>
-     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>navigator.clipboard.writeText(category.resources.filter(r=>(selected[category.id]||[]).includes(r.id)).map(r=>'/* '+r.name+' */\n'+foundationResourceCss(category,r)).join('\n\n'))}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
+     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>{const selectedResources=category.resources.filter(r=>(selected[category.id]||[]).includes(r.id));const cssParts=selectedResources.map(r=>{const storageKey='atria:foundation-resource:'+category.id+':'+r.id;let savedValues=null;try{const saved=localStorage.getItem(storageKey);if(saved)savedValues=JSON.parse(saved);}catch{}return '/* '+r.name+' */\n'+foundationResourceCss(category,r,savedValues);});navigator.clipboard.writeText(cssParts.join('\n\n'));}}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
    </div>
   </section>)}
  </div>;
