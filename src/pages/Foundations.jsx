@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { useNavigate, useParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Plus, ArrowCounterClockwise as RotateCounterClockwise } from '@phosphor-icons/react';
 import { useThemePreview } from '../context/ThemeContext.jsx';
@@ -144,6 +144,17 @@ function FoundationsLibrary(){
   </section>)}
  </div>;
 }
+const typographyFields = {
+ size: { label: 'Size', min: 8, max: 96, step: 1, message: 'Enter a whole size from 8 to 96 px.' },
+ weight: { label: 'Weight', min: 100, max: 900, step: 100, message: 'Enter a weight from 100 to 900 in steps of 100.' },
+};
+
+function typographyNumber(raw, { min, max, step }) {
+ if ((typeof raw !== 'number' && typeof raw !== 'string') || String(raw).trim() === '') return null;
+ const value = Number(raw);
+ return value >= min && value <= max && (value - min) % step === 0 ? value : null;
+}
+
 function ResourceDetail({category,resource}){
  const navigate=useNavigate();
  const storageKey='atria:foundation-resource:'+category.id+':'+resource.id;
@@ -152,12 +163,28 @@ function ResourceDetail({category,resource}){
  const setPreviewTheme=outlet?.setPreviewTheme??themeContext.setPreviewTheme;
  const isDark=previewTheme==='dark';
 
- const [values,setValues]=useState(()=>{try{const saved=localStorage.getItem(storageKey);return saved?JSON.parse(saved):category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));}catch{return [];}});
+ const initialValues=()=>category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));
+ const [values,setValues]=useState(()=>{
+  const initial=initialValues();
+  try {
+   const saved=JSON.parse(localStorage.getItem(storageKey));
+   if (!Array.isArray(saved)) return initial;
+   if (category.id!=='typography') return saved;
+   return initial.map((preset,index)=>({
+    ...preset,
+    ...saved[index],
+    size: typographyNumber(saved[index]?.size, typographyFields.size) ?? preset.size,
+    weight: typographyNumber(saved[index]?.weight, typographyFields.weight) ?? preset.weight,
+   }));
+  } catch { return initial; }
+ });
+ const [invalidDrafts,setInvalidDrafts]=useState({});
+ const id=useId();
  const save=next=>{setValues(next);try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{}};
  const css=useMemo(()=>{if(category.id==='colour')return ':root {\n'+values.map(v=>'  --color-'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+v.value+';').join('\n')+'\n}';if(category.id==='typography')return ':root {\n'+values.map(v=>'  --font-'+v.name.toLowerCase()+': '+v.size+'px;\n  --font-weight-'+v.name.toLowerCase()+': '+v.weight+';\n  --line-height-'+v.name.toLowerCase()+': '+v.lineHeight+';').join('\n')+'\n}';return ':root {\n'+values.map((v,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+v.name.toLowerCase())+': '+v.value+'px;').join('\n')+'\n}';},[values,category]);
  const json=JSON.stringify(values,null,2);
  const update=(index,field,value)=>save(values.map((v,i)=>i===index?{...v,[field]:value}:v));
- const reset=()=>{const initial=category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));save(initial);};
+ const reset=()=>{setInvalidDrafts({});save(initialValues());};
 
  const detailControlStyle = isDark ? {
    ...buttonStyle,
@@ -165,6 +192,27 @@ function ResourceDetail({category,resource}){
    color: '#f4f3ef',
    border: '1px solid #38383e',
  } : buttonStyle;
+
+ function typographyInput(row, index, field) {
+  const config=typographyFields[field];
+  const key=index+'-'+field;
+  const inputId=id+'-'+key;
+  const invalid=invalidDrafts[key]!==undefined;
+  return <div style={{fontSize:9,color:isDark?'#a1a1aa':'inherit'}}>
+   <label htmlFor={inputId}>{config.label}</label>
+   <input id={inputId} type="number" min={config.min} max={config.max} step={config.step}
+    value={invalidDrafts[key] ?? row[field]}
+    aria-invalid={invalid} aria-describedby={invalid ? inputId+'-error' : undefined}
+    onChange={event=>{
+     const raw=event.target.value;
+     const value=typographyNumber(raw, config);
+     setInvalidDrafts(previous=>({...previous,[key]:value===null?raw:undefined}));
+     if (value!==null) update(index,field,value);
+    }}
+    style={{...detailControlStyle,width:'100%',marginTop:4,border:invalid?'1px solid #b54747':detailControlStyle.border}}/>
+   {invalid && <div id={inputId+'-error'} role="alert" style={{marginTop:4,color:isDark?'#fca5a5':'#991b1b'}}>{config.message}</div>}
+  </div>;
+ }
 
  return <div className="studio-page">
   <button onClick={()=>navigate('/explore/foundations')} style={{...getButtonStyle(isDark),marginBottom:22}}><ArrowLeft size={14}/> All foundations</button>
@@ -246,8 +294,8 @@ function ResourceDetail({category,resource}){
           <div style={{fontSize:'clamp(16px,'+Math.min(v.size,38)+'px,38px)',fontWeight:v.weight,lineHeight:v.lineHeight,overflowWrap:'anywhere',color:isDark?'#f4f3ef':'inherit'}}>The quick brown fox</div>
           <input value={v.name} onChange={e=>update(i,'name',e.target.value)} style={{fontSize:10,border:0,padding:'5px 0',width:'100%',background:'transparent',color:isDark?'#a1a1aa':'#888'}}/>
         </div>
-        <label style={{fontSize:9,color:isDark?'#a1a1aa':'inherit'}}>Size<input type="number" min="8" max="96" value={v.size} onChange={e=>update(i,'size',Number(e.target.value))} style={{...detailControlStyle,width:'100%',marginTop:4}}/></label>
-        <label style={{fontSize:9,color:isDark?'#a1a1aa':'inherit'}}>Weight<input type="number" min="100" max="900" step="100" value={v.weight} onChange={e=>update(i,'weight',Number(e.target.value))} style={{...detailControlStyle,width:'100%',marginTop:4}}/></label>
+        {typographyInput(v,i,'size')}
+        {typographyInput(v,i,'weight')}
       </div>
     ))}
   </section>}
