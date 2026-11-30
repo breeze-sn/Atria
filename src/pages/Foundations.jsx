@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Plus, ArrowCounterClockwise as RotateCounterClockwise } from '@phosphor-icons/react';
 import { useThemePreview } from '../context/ThemeContext.jsx';
+import { foundationStorageKey, loadValues, presetValues, valuesToCss } from '../lib/foundationValues.js';
 
 const getButtonStyle = (dark) => ({
   display: 'inline-flex',
@@ -56,6 +57,7 @@ const categories = [
 function CopyButton({value,label='Copy',isDark}) { const [copied,setCopied]=useState(false); return <button style={getButtonStyle(isDark)} onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopied(true);window.setTimeout(()=>setCopied(false),1200)}catch{}}}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':label}</button>; }
 function downloadFile(name,content,type='text/css'){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
+ const values=loadValues(category.id,resource);
  return <article style={{
    textAlign:'left',
    border:'1px solid '+(selected?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),
@@ -73,8 +75,8 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
   </div>
   {category.id==='colour' ? (
     <div style={{display:'flex',gap:5,marginBottom:14}}>
-      {resource.colors.map(([n,c])=>(
-        <span key={n} title={n} style={{
+      {values.map(({name:n,value:c},i)=>(
+        <span key={i} title={n} style={{
           height:56,
           flex:1,
           minWidth:0,
@@ -92,11 +94,11 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
     </div>
   ) : category.id==='spacing' ? (
     <div style={{height:56,display:'flex',alignItems:'end',gap:5,marginBottom:14}}>
-      {resource.items.slice(0,6).map((v,i)=><span key={i} style={{width:18,height:Math.max(8,v),maxHeight:52,background:isDark?'#a1a1aa':'#55534F'}}/>)}
+      {values.slice(0,6).map(({value:v},i)=><span key={i} style={{width:18,height:Math.max(8,v),maxHeight:52,background:isDark?'#a1a1aa':'#55534F'}}/>)}
     </div>
   ) : (
     <div style={{height:56,display:'flex',alignItems:'center',gap:10,marginBottom:14}}>
-      {resource.items.slice(1,4).map((v,i)=><span key={i} style={{width:38,height:38,background:isDark?'#27272a':'#eeede9',border:'1px solid '+(isDark?'#3f3f46':'#d8d6cf'),borderRadius:v}}/>)}
+      {values.slice(1,4).map(({value:v},i)=><span key={i} style={{width:38,height:38,background:isDark?'#27272a':'#eeede9',border:'1px solid '+(isDark?'#3f3f46':'#d8d6cf'),borderRadius:v}}/>)}
     </div>
   )}
   <strong style={{display:'block',fontSize:13,marginBottom:5}}>{resource.name}</strong>
@@ -114,11 +116,6 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
     border:'1px solid '+(isDark?'#38383e':'var(--line)')
   }}>Open foundation <ArrowUpRight size={13}/></button>
  </article>;
-}
-function foundationResourceCss(category,resource){
- if(category.id==='colour')return ':root {\n'+resource.colors.map(([name,value])=>'  --color-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+value+';').join('\n')+'\n}';
- if(category.id==='typography')return ':root {\n'+resource.items.map(([name,size,weight,lineHeight])=>'  --font-'+name.toLowerCase()+': '+size+'px;\n  --font-weight-'+name.toLowerCase()+': '+weight+';\n  --line-height-'+name.toLowerCase()+': '+lineHeight+';').join('\n')+'\n}';
- return ':root {\n'+resource.items.map((value,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+['none','small','medium','large','pill'][i])+': '+value+(category.id==='spacing'?'px':'px')+';').join('\n')+'\n}';
 }
 function FoundationsLibrary(){
  const navigate=useNavigate();const [selected,setSelected]=useState({});
@@ -139,25 +136,25 @@ function FoundationsLibrary(){
      {category.resources.map(resource=><ResourceCard key={resource.id} resource={resource} category={category} selected={(selected[category.id]||[]).includes(resource.id)} onSelect={()=>setSelected(old=>({...old,[category.id]:(old[category.id]||[]).includes(resource.id)?old[category.id].filter(id=>id!==resource.id):[...(old[category.id]||[]),resource.id]}))} onClick={()=>navigate('/explore/foundations/'+category.id+'/'+resource.id)} isDark={isDark}/>)}
    </div>
    <div style={{display:'flex',justifyContent:'flex-end',marginTop:10}}>
-     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>navigator.clipboard.writeText(category.resources.filter(r=>(selected[category.id]||[]).includes(r.id)).map(r=>'/* '+r.name+' */\n'+foundationResourceCss(category,r)).join('\n\n'))}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
+     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>navigator.clipboard.writeText(category.resources.filter(r=>(selected[category.id]||[]).includes(r.id)).map(r=>'/* '+r.name+' */\n'+valuesToCss(category.id,loadValues(category.id,r))).join('\n\n'))}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
    </div>
   </section>)}
  </div>;
 }
 function ResourceDetail({category,resource}){
  const navigate=useNavigate();
- const storageKey='atria:foundation-resource:'+category.id+':'+resource.id;
+ const storageKey=foundationStorageKey(category.id,resource.id);
  const outlet=useOutletContext();const themeContext=useThemePreview();
  const previewTheme=outlet?.previewTheme??themeContext.previewTheme;
  const setPreviewTheme=outlet?.setPreviewTheme??themeContext.setPreviewTheme;
  const isDark=previewTheme==='dark';
 
- const [values,setValues]=useState(()=>{try{const saved=localStorage.getItem(storageKey);return saved?JSON.parse(saved):category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));}catch{return [];}});
+ const [values,setValues]=useState(()=>loadValues(category.id,resource));
  const save=next=>{setValues(next);try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{}};
- const css=useMemo(()=>{if(category.id==='colour')return ':root {\n'+values.map(v=>'  --color-'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+v.value+';').join('\n')+'\n}';if(category.id==='typography')return ':root {\n'+values.map(v=>'  --font-'+v.name.toLowerCase()+': '+v.size+'px;\n  --font-weight-'+v.name.toLowerCase()+': '+v.weight+';\n  --line-height-'+v.name.toLowerCase()+': '+v.lineHeight+';').join('\n')+'\n}';return ':root {\n'+values.map((v,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+v.name.toLowerCase())+': '+v.value+'px;').join('\n')+'\n}';},[values,category]);
+ const css=useMemo(()=>valuesToCss(category.id,values),[values,category]);
  const json=JSON.stringify(values,null,2);
  const update=(index,field,value)=>save(values.map((v,i)=>i===index?{...v,[field]:value}:v));
- const reset=()=>{const initial=category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));save(initial);};
+ const reset=()=>save(presetValues(category.id,resource));
 
  const detailControlStyle = isDark ? {
    ...buttonStyle,
