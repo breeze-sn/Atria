@@ -1,6 +1,6 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useOutletContext } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Plus, ArrowCounterClockwise as RotateCounterClockwise } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Plus, Trash, ArrowCounterClockwise as RotateCounterClockwise } from '@phosphor-icons/react';
 import { useThemePreview } from '../context/ThemeContext.jsx';
 
 const getButtonStyle = (dark) => ({
@@ -155,6 +155,26 @@ function typographyNumber(raw, { min, max, step }) {
  return value >= min && value <= max && (value - min) % step === 0 ? value : null;
 }
 
+function colourVariables(values) {
+ const stems = values.map(({ name }) => {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return /[a-z0-9]/.test(slug) ? slug : 'unnamed';
+ });
+ const reserved = new Set(stems);
+ const used = new Set();
+ return stems.map(stem => {
+  let slug = stem;
+  if (used.has(stem)) {
+   let suffix = 2;
+   do {
+    slug = stem + '-' + suffix++;
+   } while (reserved.has(slug) || used.has(slug));
+  }
+  used.add(slug);
+  return '--color-' + slug;
+ });
+}
+
 function ResourceDetail({category,resource}){
  const navigate=useNavigate();
  const storageKey='atria:foundation-resource:'+category.id+':'+resource.id;
@@ -169,6 +189,11 @@ function ResourceDetail({category,resource}){
   try {
    const saved=JSON.parse(localStorage.getItem(storageKey));
    if (!Array.isArray(saved)) return initial;
+   if (category.id==='colour') {
+    const valid=saved.filter(row=>/^#[0-9a-f]{6}$/i.test(typeof row?.value==='string' ? row.value : ''));
+    if (saved.length && !valid.length) return initial;
+    return valid.map(({name,value})=>({name:typeof name==='string'?name:'',value}));
+   }
    if (category.id!=='typography') return saved;
    return initial.map((preset,index)=>({
     ...preset,
@@ -180,8 +205,10 @@ function ResourceDetail({category,resource}){
  });
  const [invalidDrafts,setInvalidDrafts]=useState({});
  const id=useId();
+ const addColourButton=useRef(null);
  const save=next=>{setValues(next);try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{}};
- const css=useMemo(()=>{if(category.id==='colour')return ':root {\n'+values.map(v=>'  --color-'+v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+v.value+';').join('\n')+'\n}';if(category.id==='typography')return ':root {\n'+values.map(v=>'  --font-'+v.name.toLowerCase()+': '+v.size+'px;\n  --font-weight-'+v.name.toLowerCase()+': '+v.weight+';\n  --line-height-'+v.name.toLowerCase()+': '+v.lineHeight+';').join('\n')+'\n}';return ':root {\n'+values.map((v,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+v.name.toLowerCase())+': '+v.value+'px;').join('\n')+'\n}';},[values,category]);
+ const variables=useMemo(()=>category.id==='colour'?colourVariables(values):[],[values,category.id]);
+ const css=useMemo(()=>{if(category.id==='colour')return ':root {\n'+values.map((v,i)=>'  '+variables[i]+': '+v.value+';').join('\n')+'\n}';if(category.id==='typography')return ':root {\n'+values.map(v=>'  --font-'+v.name.toLowerCase()+': '+v.size+'px;\n  --font-weight-'+v.name.toLowerCase()+': '+v.weight+';\n  --line-height-'+v.name.toLowerCase()+': '+v.lineHeight+';').join('\n')+'\n}';return ':root {\n'+values.map((v,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+v.name.toLowerCase())+': '+v.value+'px;').join('\n')+'\n}';},[values,category,variables]);
  const json=JSON.stringify(values,null,2);
  const update=(index,field,value)=>save(values.map((v,i)=>i===index?{...v,[field]:value}:v));
  const reset=()=>{setInvalidDrafts({});save(initialValues());};
@@ -239,7 +266,7 @@ function ResourceDetail({category,resource}){
         }}>
           <input
             type="color"
-            aria-label={v.name+' colour'}
+            aria-label={v.name.trim()?v.name+' colour':'Unnamed colour '+(i+1)}
             value={v.value}
             onChange={e=>update(i,'value',e.target.value)}
             style={{
@@ -270,14 +297,24 @@ function ResourceDetail({category,resource}){
               fontSize:12
             }}
           />
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:8}}>
+          <div style={{display:'flex',flexWrap:'wrap',gap:4,justifyContent:'space-between',alignItems:'center',marginTop:8}}>
             <code style={{fontSize:11,color:isDark?'#f4f3ef':'inherit'}}>{v.value.toUpperCase()}</code>
-            <CopyButton value={v.value} isDark={isDark}/>
+            <div style={{display:'flex',gap:4}}>
+              <CopyButton value={v.value} isDark={isDark}/>
+              <button type="button" style={getButtonStyle(isDark)}
+                aria-label={'Remove '+(v.name.trim()||'unnamed colour')+' (colour '+(i+1)+')'}
+                onClick={()=>{
+                 save(values.filter((_,index)=>index!==i));
+                 addColourButton.current?.focus();
+                }}>
+                <Trash size={14} aria-hidden="true"/>
+              </button>
+            </div>
           </div>
         </article>
       ))}
     </div>
-    <button style={{...getButtonStyle(isDark),marginTop:12}} onClick={()=>save([...values,{name:'New colour',value:'#A0A0A0'}])}><Plus size={14}/> Add colour</button>
+    <button ref={addColourButton} style={{...getButtonStyle(isDark),marginTop:12}} onClick={()=>save([...values,{name:'New colour',value:'#A0A0A0'}])}><Plus size={14}/> Add colour</button>
   </section>}
 
   {category.id==='typography'&&<section data-theme={previewTheme} style={{
