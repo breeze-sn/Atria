@@ -49,6 +49,8 @@ There is no account, server API, cloud save, or community publishing flow.
 
 The detail page generates CSS custom properties and a JSON representation from the current edited values. Users can copy CSS or JSON and download them as files. Export formats are generated client-side.
 
+Typography sizes accept whole numbers from 8 to 96 pixels. Weights accept 100 through 900 in steps of 100. An invalid edit is marked inline, and exports and browser storage continue to use the last valid number. Legacy invalid numbers are restored from the preset for the affected field when the resource opens.
+
 ## 5. Current limitations
 
 - Presets are curated in source code; users cannot publish new presets to a shared catalogue.
