@@ -115,18 +115,6 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
   }}>Open foundation <ArrowUpRight size={13}/></button>
  </article>;
 }
-function foundationResourceCss(category,resource,values){
- if(category.id==='colour'){
-   const colors=values?values.map(v=>[v.name,v.value]):resource.colors;
-   return ':root {\n'+colors.map(([name,value])=>'  --color-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+': '+value+';').join('\n')+'\n}';
- }
- if(category.id==='typography'){
-   const items=values?values.map(v=>[v.name,v.size,v.weight,v.lineHeight]):resource.items;
-   return ':root {\n'+items.map(([name,size,weight,lineHeight])=>'  --font-'+name.toLowerCase()+': '+size+'px;\n  --font-weight-'+name.toLowerCase()+': '+weight+';\n  --line-height-'+name.toLowerCase()+': '+lineHeight+';').join('\n')+'\n}';
- }
- const items=values?values.map(v=>v.value):resource.items;
- return ':root {\n'+items.map((value,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+['none','small','medium','large','pill'][i])+': '+value+(category.id==='spacing'?'px':'px')+';').join('\n')+'\n}';
-}
 function FoundationsLibrary(){
  const navigate=useNavigate();const [selected,setSelected]=useState({});
  const outlet=useOutletContext();const themeContext=useThemePreview();
@@ -146,7 +134,7 @@ function FoundationsLibrary(){
      {category.resources.map(resource=><ResourceCard key={resource.id} resource={resource} category={category} selected={(selected[category.id]||[]).includes(resource.id)} onSelect={()=>setSelected(old=>({...old,[category.id]:(old[category.id]||[]).includes(resource.id)?old[category.id].filter(id=>id!==resource.id):[...(old[category.id]||[]),resource.id]}))} onClick={()=>navigate('/explore/foundations/'+category.id+'/'+resource.id)} isDark={isDark}/>)}
    </div>
    <div style={{display:'flex',justifyContent:'flex-end',marginTop:10}}>
-     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>{const selectedResources=category.resources.filter(r=>(selected[category.id]||[]).includes(r.id));const cssParts=selectedResources.map(r=>{const storageKey='atria:foundation-resource:'+category.id+':'+r.id;let savedValues=null;try{const saved=localStorage.getItem(storageKey);if(saved)savedValues=JSON.parse(saved);}catch{}return '/* '+r.name+' */\n'+foundationResourceCss(category,r,savedValues);});navigator.clipboard.writeText(cssParts.join('\n\n'));}}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
+     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>{const selectedResources=category.resources.filter(r=>(selected[category.id]||[]).includes(r.id));const cssParts=selectedResources.map(r=>'/* '+r.name+' */\n'+resourceCss(category,loadResourceValues(category,r)));navigator.clipboard.writeText(cssParts.join('\n\n'));}}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
    </div>
   </section>)}
  </div>;
@@ -182,43 +170,55 @@ function colourVariables(values) {
  });
 }
 
+function resourceStorageKey(category,resource){return 'atria:foundation-resource:'+category.id+':'+resource.id;}
+function initialValues(category,resource){
+ return category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));
+}
+function loadResourceValues(category,resource){
+ const initial=initialValues(category,resource);
+ try {
+  const saved=JSON.parse(localStorage.getItem(resourceStorageKey(category,resource)));
+  if (!Array.isArray(saved)) return initial;
+  if (category.id==='colour') {
+   const valid=saved.filter(row=>/^#[0-9a-f]{6}$/i.test(typeof row?.value==='string' ? row.value : ''));
+   if (saved.length && !valid.length) return initial;
+   return valid.map(({name,value})=>({name:typeof name==='string'?name:'',value}));
+  }
+  if (category.id!=='typography') return saved;
+  return initial.map((preset,index)=>({
+   ...preset,
+   ...saved[index],
+   size: typographyNumber(saved[index]?.size, typographyFields.size) ?? preset.size,
+   weight: typographyNumber(saved[index]?.weight, typographyFields.weight) ?? preset.weight,
+  }));
+ } catch { return initial; }
+}
+function resourceCss(category,values){
+ if(category.id==='colour'){
+  const variables=colourVariables(values);
+  return ':root {\n'+values.map((v,i)=>'  '+variables[i]+': '+v.value+';').join('\n')+'\n}';
+ }
+ if(category.id==='typography')return ':root {\n'+values.map(v=>'  --font-'+v.name.toLowerCase()+': '+v.size+'px;\n  --font-weight-'+v.name.toLowerCase()+': '+v.weight+';\n  --line-height-'+v.name.toLowerCase()+': '+v.lineHeight+';').join('\n')+'\n}';
+ return ':root {\n'+values.map((v,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+v.name.toLowerCase())+': '+v.value+'px;').join('\n')+'\n}';
+}
+
 function ResourceDetail({category,resource}){
  const navigate=useNavigate();
- const storageKey='atria:foundation-resource:'+category.id+':'+resource.id;
+ const storageKey=resourceStorageKey(category,resource);
  const outlet=useOutletContext();const themeContext=useThemePreview();
  const previewTheme=outlet?.previewTheme??themeContext.previewTheme;
  const setPreviewTheme=outlet?.setPreviewTheme??themeContext.setPreviewTheme;
  const isDark=previewTheme==='dark';
 
- const initialValues=()=>category.id==='colour'?resource.colors.map(([name,value])=>({name,value})):category.id==='typography'?resource.items.map(([name,size,weight,lineHeight])=>({name,size,weight,lineHeight})):resource.items.map((value,i)=>({name:category.id==='spacing'?'Space '+(i+1):['None','Small','Medium','Large','Pill'][i],value}));
- const [values,setValues]=useState(()=>{
-  const initial=initialValues();
-  try {
-   const saved=JSON.parse(localStorage.getItem(storageKey));
-   if (!Array.isArray(saved)) return initial;
-   if (category.id==='colour') {
-    const valid=saved.filter(row=>/^#[0-9a-f]{6}$/i.test(typeof row?.value==='string' ? row.value : ''));
-    if (saved.length && !valid.length) return initial;
-    return valid.map(({name,value})=>({name:typeof name==='string'?name:'',value}));
-   }
-   if (category.id!=='typography') return saved;
-   return initial.map((preset,index)=>({
-    ...preset,
-    ...saved[index],
-    size: typographyNumber(saved[index]?.size, typographyFields.size) ?? preset.size,
-    weight: typographyNumber(saved[index]?.weight, typographyFields.weight) ?? preset.weight,
-   }));
-  } catch { return initial; }
- });
+ const [values,setValues]=useState(()=>loadResourceValues(category,resource));
  const [invalidDrafts,setInvalidDrafts]=useState({});
  const id=useId();
  const addColourButton=useRef(null);
  const save=next=>{setValues(next);try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{}};
- const variables=useMemo(()=>category.id==='colour'?colourVariables(values):[],[values,category.id]);
- const css=useMemo(()=>{if(category.id==='colour')return ':root {\n'+values.map((v,i)=>'  '+variables[i]+': '+v.value+';').join('\n')+'\n}';if(category.id==='typography')return ':root {\n'+values.map(v=>'  --font-'+v.name.toLowerCase()+': '+v.size+'px;\n  --font-weight-'+v.name.toLowerCase()+': '+v.weight+';\n  --line-height-'+v.name.toLowerCase()+': '+v.lineHeight+';').join('\n')+'\n}';return ':root {\n'+values.map((v,i)=>'  --'+(category.id==='spacing'?'space-'+(i+1):'radius-'+v.name.toLowerCase())+': '+v.value+'px;').join('\n')+'\n}';},[values,category,variables]);
+ const css=useMemo(()=>resourceCss(category,values),[values,category]);
  const json=JSON.stringify(values,null,2);
  const update=(index,field,value)=>save(values.map((v,i)=>i===index?{...v,[field]:value}:v));
- const reset=()=>{setInvalidDrafts({});save(initialValues());};
+ const reset=()=>{setInvalidDrafts({});save(initialValues(category,resource));};
 
  const detailControlStyle = isDark ? {
    ...buttonStyle,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Foundations from '../src/pages/Foundations.jsx';
@@ -14,6 +14,18 @@ function openResource(resource = 'typography/modern-sans') {
       <MemoryRouter initialEntries={['/explore/foundations/' + resource]}>
         <Routes>
           <Route path="/explore/foundations/:categoryId/:resourceId" element={<Foundations />} />
+        </Routes>
+      </MemoryRouter>
+    </ThemeProvider>,
+  );
+}
+
+function openLibrary() {
+  return render(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/explore/foundations']}>
+        <Routes>
+          <Route path="/explore/foundations" element={<Foundations />} />
         </Routes>
       </MemoryRouter>
     </ThemeProvider>,
@@ -106,4 +118,97 @@ it('exports distinct palette variables and retains unrelated colours when a row 
   expect(reopened).not.toContain('#333333');
   expect(reopened).toContain('--color-ink-2: #444444;');
   expect(reopened).toContain('--color-new-colour-2: #A0A0A0;');
+});
+
+it('copies collision-safe colour CSS from the library that matches the detail export', () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+  try {
+    const saved = [
+      { name: 'Ink', value: '#111111' },
+      { name: 'Ink!', value: '#222222' },
+      { name: 'Ink', value: '#333333' },
+      { name: 'Ink-2', value: '#444444' },
+      { name: '', value: '#555555' },
+      { name: '青', value: '#666666' },
+      { name: 'Broken', value: 'invalid' },
+    ];
+    localStorage.setItem(paletteKey, JSON.stringify([...saved, null]));
+
+    const detail = openResource('colour/neutral');
+    const detailCss = detail.container.querySelector('pre').textContent;
+    detail.unmount();
+
+    openLibrary();
+    fireEvent.click(screen.getByLabelText('Select Neutral & Minimal'));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy selected CSS (1)' }));
+
+    const copied = writeText.mock.lastCall[0];
+    expect(copied).toContain('/* Neutral & Minimal */\n' + detailCss);
+    expect(copied).toContain('--color-ink: #111111;');
+    expect(copied).toContain('--color-ink-: #222222;');
+    expect(copied).toContain('--color-ink-3: #333333;');
+    expect(copied).toContain('--color-ink-2: #444444;');
+    expect(copied).toContain('--color-unnamed: #555555;');
+    expect(copied).toContain('--color-unnamed-2: #666666;');
+    expect(copied).not.toContain('invalid');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('copies validated typography CSS from the library that matches the detail export', () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([
+      { name: 'Display', size: 0, weight: 0, lineHeight: 1.1 },
+      { name: 'Heading', size: 47, weight: 800, lineHeight: 1.2 },
+    ]));
+
+    const detail = openResource();
+    const detailCss = detail.container.querySelector('pre').textContent;
+    detail.unmount();
+
+    openLibrary();
+    fireEvent.click(screen.getByLabelText('Select Modern Sans'));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy selected CSS (1)' }));
+
+    const copied = writeText.mock.lastCall[0];
+    expect(copied).toContain('/* Modern Sans */\n' + detailCss);
+    expect(copied).toContain('--font-display: 40px;');
+    expect(copied).toContain('--font-weight-display: 600;');
+    expect(copied).toContain('--font-heading: 47px;');
+    expect(copied).toContain('--font-weight-heading: 800;');
+    expect(copied).not.toContain('--font-display: 0px;');
+    expect(copied).not.toContain('--font-weight-display: 0;');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('keeps bulk radius CSS aligned with saved radius names and values', () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+  try {
+    localStorage.setItem('atria:foundation-resource:radius:soft-radius', JSON.stringify([
+      { name: 'Sharp', value: 2 },
+      { name: 'Soft', value: 8 },
+      { name: 'Round', value: 14 },
+      { name: 'Pill', value: 24 },
+      { name: 'Full', value: 999 },
+    ]));
+
+    openLibrary();
+    fireEvent.click(screen.getByLabelText('Select Soft Corners'));
+    const radiusSection = screen.getByRole('heading', { name: 'Radius & shadows' }).closest('section');
+    fireEvent.click(within(radiusSection).getByRole('button', { name: 'Copy selected CSS (1)' }));
+
+    const copied = writeText.mock.lastCall[0];
+    expect(copied).toContain('--radius-sharp: 2px;');
+    expect(copied).toContain('--radius-soft: 8px;');
+    expect(copied).toContain('--radius-full: 999px;');
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
