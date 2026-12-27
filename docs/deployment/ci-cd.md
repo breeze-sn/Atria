@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Atria uses GitHub Actions to install locked dependencies, validate community contributions, run the
+Atria uses GitHub Actions to install dependencies, validate community contributions, run the
 test suite, and build the production application. Deployment is handled separately by Vercel.
 
 This distinction matters: a green CI run means these checks pass, not that the site was deployed.
@@ -70,7 +70,7 @@ covers contributions targeted at `main`.
 | Node setup | `actions/setup-node@v7` | Node.js 20 with npm cache |
 | Install | `npm install` | Install lockfile-defined dependencies |
 | Contribution validation | `npm run validate:contributions` | Reject invalid JSON contribution files |
-| Tests | `npm test` | Run Next.jsst and Testing Library tests |
+| Tests | `npm test` | Run Vitest and Testing Library tests |
 | Build | `npm run build` | Verify the Next.js production build |
 
 ### Linting
@@ -155,7 +155,7 @@ Each addition should include documentation and a working local command.
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Install fails | Lockfile or registry issue | Run `npm install` locally and commit the lockfile |
-| Build fails in CI but not locally | Node version mismatch | Use Node.js 20 locally or update CI intentionally |
+| Build fails in CI but not locally | Node version mismatch | Use Node.js 22 locally or update CI intentionally |
 | Deploy did not happen | CI is not a deploy pipeline | Check Vercel's deployment status |
 | Cache issues | npm cache mismatch | Clear cache or update lockfile |
 
