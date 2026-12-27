@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import Tokens from '../src/pages/Tokens';
+import Tokens from '../src/views/Tokens';
 
 describe('Token import panel', () => {
   beforeEach(() => localStorage.clear());
