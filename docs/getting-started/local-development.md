@@ -9,19 +9,19 @@ understanding hot reload, navigating the app, making common changes, running tes
 
 ## 1. Start the dev servers
 
-### Client dev server (Vite)
+### Next.js dev server
 
 ```bash
 npm run dev
 ```
 
-(Or `npm run dev:client`). Vite serves the frontend application with hot module replacement (HMR).
+(Or `npm run dev:client`). Next.js App Router serves the frontend application with fast refresh.
 Changes to JavaScript, JSX, and CSS appear in the browser almost immediately without a full page reload.
 
 To specify a custom port or host:
 
 ```bash
-npm run dev -- --host 0.0.0.0 --port 3000
+npm run dev -- --hostname 0.0.0.0 --port 3001
 ```
 
 ### Backend dev server (Express)
@@ -49,8 +49,7 @@ automatically when files inside `server/` change.
 | Studio | `/studio` | Visual builder canvas, section editing, style controls, local storage state |
 | Backend Health | `http://localhost:3000/api/health` | Express server status response |
 
-> **Note on `/docs`:** The documentation hub is rendered outside the React Router tree in `src/main.jsx`.
-> Navigating directly to it causes a standard full-page load.
+> **Routing note:** Next.js App Router provides the document and catch-all route. The existing React Router client app continues to handle product navigation during this migration.
 
 ---
 
@@ -71,7 +70,8 @@ automatically when files inside `server/` change.
 | Backend server & API routes | `server/index.js`, `server/routes/health.js` |
 | Prisma database configuration | `prisma/schema.prisma` |
 | Automated test suite | `tests/App.test.jsx`, `tests/ComponentsKeyboard.test.jsx`, `tests/navigation.test.jsx`, `tests/TokensImport.test.jsx`, `tests/tokenImport.test.js` |
-| Build and dependencies | `vite.config.js`, `package.json`, `.npmrc` |
+| App runtime and dependencies | `app/`, `next.config.mjs`, `package.json`, `.npmrc` |
+| Unit-test runner configuration | `vite.config.js` (Vitest configuration only) |
 | Deployment & rewrites | `vercel.json` |
 | Documentation | `docs/` and root `.md` files |
 
@@ -114,7 +114,7 @@ automatically when files inside `server/` change.
 
 ## 5. Hot reload behaviour
 
-- **Client (Vite):** React Fast Refresh preserves component state. Edits to JSX and CSS inject instantly.
+- **Client (Next.js):** Fast Refresh preserves component state. Edits to JSX and CSS update during development.
 - **Backend (Node):** Started with `node --watch server/index.js`, restarting on file saves in `server/`.
 - If HMR or watch becomes desynchronized, stop the process (`Ctrl+C`) and restart.
 
