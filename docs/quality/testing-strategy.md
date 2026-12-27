@@ -129,7 +129,7 @@ Run browser checks with `npm run test:e2e`. Run the full local quality sequence 
 The GitHub Actions quality gate runs on pushes to `main`/`master`, pull requests, and manual dispatch. It runs the unit/component tests, contribution validation, production build, and a separate Playwright browser job.
 
 ```bash
-npm ci
+npm install
 npm test
 npm run validate:contributions
 npm run build
