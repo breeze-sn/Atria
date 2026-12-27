@@ -60,6 +60,7 @@ export default function Components(){
  const bTheme=badgeStyle[variant]||badgeStyle.Neutral;
 
  return <div className="studio-page">
+  <h1 className="sr-only">Components</h1>
   <div className="section-index">[ STUDIO / COMPONENT LIBRARY ]</div>
   <div className="studio-page-heading"><div><span className="studio-status">OPEN COMPONENTS / COPY INTO YOUR PRODUCT</span><h2>Components</h2></div><span className="studio-page-count">{library.length.toString().padStart(2,'0')} COMPONENTS</span></div>
   <section style={{marginTop:22}}>
