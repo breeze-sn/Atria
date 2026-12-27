@@ -36,7 +36,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Validate community contributions
         run: npm run validate:contributions
@@ -44,7 +44,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Build Vite app
+      - name: Build Next.js app
         run: npm run build
 ```
 
@@ -68,10 +68,10 @@ covers contributions targeted at `main`.
 |---|---|---|
 | Checkout | `actions/checkout@v7` | Fetch the repository |
 | Node setup | `actions/setup-node@v7` | Node.js 20 with npm cache |
-| Install | `npm ci` | Install lockfile-defined dependencies |
+| Install | `npm install` | Install lockfile-defined dependencies |
 | Contribution validation | `npm run validate:contributions` | Reject invalid JSON contribution files |
-| Tests | `npm test` | Run Vitest and Testing Library tests |
-| Build | `npm run build` | Verify the Vite production build |
+| Tests | `npm test` | Run Next.jsst and Testing Library tests |
+| Build | `npm run build` | Verify the Next.js production build |
 
 ### Linting
 
@@ -118,7 +118,7 @@ Use the same major Node.js version as CI:
 
 ```bash
 node --version
-npm ci
+npm install
 npm run validate:contributions
 npm test
 npm run build
@@ -127,7 +127,7 @@ npm run build
 For a lockfile-exact install:
 
 ```bash
-npm ci
+npm install
 ```
 
 The build must succeed before opening a pull request.
