@@ -50,7 +50,7 @@ Key facts:
 - **Data:** static arrays in source files. No API, database, or persistence.
 - **Deployment:** Next.js application deployed through Vercel's native framework integration.
 - **Quality automation:** GitHub Actions installs dependencies and verifies the production build.
-  There are no automated tests or lint scripts.
+  Vitest, React Testing Library, and Playwright provide automated regression coverage; linting is not configured.
 - **Product maturity:** the shell and landing experience are implemented; Studio workspaces are
   implementation briefs.
 
