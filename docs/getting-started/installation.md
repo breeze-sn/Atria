@@ -1,14 +1,12 @@
 # Installation
 
-## 1. Prerequisites
+## Requirements
 
-Install:
+- Git
+- Node.js 20.9 or newer (CI uses Node.js 22)
+- npm
 
-- **Git** — https://git-scm.com/
-- **Node.js 20.9 or newer** — https://nodejs.org/ (Node 20 LTS, 22, and 24 are verified)
-- **npm** — included with Node.js (v10 or newer)
-
-Verify your tools:
+Check versions:
 
 ```bash
 node --version
@@ -16,199 +14,78 @@ npm --version
 git --version
 ```
 
-Expected: Node.js `v20.x` or newer. The CI workflow uses Node.js 22. Local verification has also been
-performed with Node.js 22 and 24.
-
----
-
-## 2. Clone the repository
-
-### Contribute through your fork
-
-The project accepts contributions through forks. Replace `<your-username>` with your GitHub username.
-
-```bash
-git clone https://github.com/<your-username>/Atria.git
-cd Atria
-```
-
-### Browse the upstream repository
+## Clone and install
 
 ```bash
 git clone https://github.com/breeze-sn/Atria.git
 cd Atria
-```
-
----
-
-## 3. Install dependencies
-
-```bash
 npm install
 ```
 
-This reads `package.json` and `package-lock.json` and installs the exact dependency graph into
-`node_modules/`.
+Use `npm install` after dependency changes so `package-lock.json` is refreshed. Once the lockfile is current, `npm ci` can be used for a clean reproducible install.
 
-The repository includes an `.npmrc` file configuring `legacy-peer-deps=true` to ensure clean resolution
-across dependencies.
-
-### Reproducible install
-
-For a clean install after dependency changes, use:
-
-```bash
-npm ci
-```
-
-`npm ci` requires the lockfile to be in sync with `package.json`. During this migration, use `npm install` to refresh the lockfile after installing Next.js.
-
----
-
-## 4. Configure environment (Optional)
-
-The frontend client runs without any environment variables. However, if running the Express backend
-server or configuring database options, copy `.env.example` to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Default variables in `.env.example`:
-
-| Variable | Default / Purpose |
-|---|---|
-| `PORT` | `3000` — Port for Express server |
-| `DATABASE_URL` | PostgreSQL connection string declared for Prisma schema |
-
----
-
-## 5. Start the development server
-
-### Start frontend client
+## Start the app
 
 ```bash
 npm run dev
 ```
 
-(Or `npm run dev:client`). Vite prints a local URL:
+Open http://localhost:3000. The frontend is served by Next.js App Router.
 
-```text
-▲ Next.js
-- Local:   http://localhost:3000
-```
+## Optional Express health-check server
 
-Open `http://localhost:3000` in a modern browser.
-
-If port `5173` is already in use, Vite selects the next available port and prints it. You can request a
-specific port:
-
-```bash
-npm run dev -- --port 3000
-```
-
-### Start backend API (Optional)
-
-To start the Express server with live reload:
+In a second terminal:
 
 ```bash
 npm run dev:server
 ```
 
-Server runs on `http://localhost:3000`. You can verify health via:
+The Express scaffold uses port 4000 by default. Check:
 
 ```bash
-curl http://localhost:3000/api/health
+curl http://localhost:4000/api/health
 ```
 
----
+Set `PORT` in `.env` to change the API port.
 
-## 6. Verify the routes
+## Routes to verify
 
-| URL | Expected result |
+| URL | Expected |
 |---|---|
-| `http://localhost:3000/` | Landing page with interactive playground and foundations |
+| `http://localhost:3000/` | Landing page |
 | `http://localhost:3000/docs` | Documentation hub |
-| `http://localhost:3000/explore` | Explore Studio overview dashboard with navigation cards |
+| `http://localhost:3000/explore` | Explore overview |
 | `http://localhost:3000/explore/foundations` | Foundations catalogue |
-| `http://localhost:3000/explore/foundations/:categoryId/:resourceId` | Resource detail editor (e.g. `/explore/foundations/colour/warm-earth`) |
-| `http://localhost:3000/explore/tokens` | Design tokens editor with import and export |
-| `http://localhost:3000/explore/components` | Component library catalogue and preview snippets |
-| `http://localhost:3000/studio` | Interactive Studio visual builder workspace |
-| `http://localhost:3000/api/health` | JSON response: `{"status":"ok",...}` |
+| `http://localhost:3000/explore/foundations/colour/warm-earth` | Foundation detail editor |
+| `http://localhost:3000/explore/tokens` | Token workspace |
+| `http://localhost:3000/explore/components` | Component library |
+| `http://localhost:3000/explore/community` | Community library |
+| `http://localhost:3000/studio` | Studio builder |
 
----
-
-## 7. Run automated tests
-
-Atria uses Vitest with React Testing Library.
+## Tests and production build
 
 ```bash
 npm test
-```
-
-Runs all test suites (including navigation journeys, token import workflows, and keyboard accessibility
-specifications).
-
----
-
-## 8. Verify the production build
-
-```bash
+npm run validate:contributions
 npm run build
-```
-
-Expected output includes a successful Next.js production build and generated `.next/` output:
-
-```text
- .next/
-```
-
-Then run the production server locally:
-
-```bash
 npm run start
 ```
 
-Open `http://localhost:3000`. Next.js handles direct route requests; Vercel uses its native Next.js integration.
-
----
-
-## 9. Reproduce CI locally
-
-CI installs dependencies, runs Vitest and Playwright regression suites, validates community contributions, and runs `npm run build`.
-
-Local verification before pushing should also include tests:
+For browser regression tests, install Playwright and Chromium if they are not already present:
 
 ```bash
-npm test
-npm run build
+npm install --no-save --package-lock=false @playwright/test@1.56.1
+npx playwright install chromium
+npm run test:e2e
 ```
 
----
+## Troubleshooting
 
-## 10. Troubleshooting installation
-
-| Problem | Likely cause | Fix |
-|---|---|---|
-| `node: command not found` | Node.js not installed or not on PATH | Install Node.js 20.9+ and reopen the terminal |
-| Unsupported engine or Next.js error | Node.js too old | Upgrade to Node.js 20.9+ |
-| `npm install` peer dependency conflict | npm resolving strict peer trees | Ensure `.npmrc` has `legacy-peer-deps=true` or pass `--legacy-peer-deps` |
-| Port `5173` already in use | Another Vite dev server running | Next.js will report a port conflict; specify `--port 3001` |
-| Port `3000` already in use | Express server collision | Change `PORT` in `.env` or stop the conflicting process |
-| `vitest: command not found` | Dependencies not installed | Run `npm install` first |
-| Vitest out of memory on Windows (`Zone Allocation failed`) | JSDOM concurrency memory overhead | Run with `npx vitest run --poolOptions.threads.singleThread` |
-| Blank page at `/docs` | Trailing slash or path mismatch | Navigate directly to `/docs` |
-| Fonts look different offline | Google Fonts unavailable | Browser fallback fonts are used |
-| Clipboard copy does nothing | Browser permission or insecure context | Use `localhost` / HTTPS and allow clipboard access |
-
-For more, see [Debugging](../contributing/debugging.md).
-
----
-
-## 11. Next steps
-
-- [Local development](local-development.md)
-- [Environment configuration](environment-configuration.md)
-- [Contribution workflow](../contributing/contribution-workflow.md)
-- [Testing strategy](../quality/testing-strategy.md)
+| Problem | Fix |
+|---|---|
+| Unsupported Node version | Upgrade to Node.js 20.9 or newer |
+| Port 3000 is busy | Start Next.js with `npm run dev -- --port 3001` |
+| Port 4000 is busy | Set a different `PORT` for the Express server |
+| Dependency install fails | Run `npm install` and commit the refreshed lockfile |
+| Clipboard is unavailable | Use localhost or HTTPS and allow clipboard access |
+| Fonts do not load offline | The browser uses the configured fallback fonts |
