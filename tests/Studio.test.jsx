@@ -32,7 +32,7 @@ describe('Studio panel controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Return to canvas' }));
     expect(inspector).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Canvas', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Edited layer', { selector: '.builder-canvas-item > button' })).toBeInTheDocument();
+    expect(screen.getByText('Edited layer', { selector: '.builder-layer b' })).toBeInTheDocument();
   });
 
   it('returns an added component to the canvas and saves the updated workspace', () => {
