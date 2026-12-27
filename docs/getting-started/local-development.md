@@ -30,7 +30,7 @@ npm run dev -- --hostname 0.0.0.0 --port 3001
 npm run dev:server
 ```
 
-Runs `node --watch server/index.js` on port `3000` (or `PORT` from `.env`). The server restarts
+Runs `node --watch server/index.js` on port `4000` (or `PORT` from `.env`). The server restarts
 automatically when files inside `server/` change.
 
 ---
@@ -47,7 +47,7 @@ automatically when files inside `server/` change.
 | Tokens | `/explore/tokens` | Search, filter, add/edit/delete tokens, import tokens from JSON with review modal, CSS export |
 | Components | `/explore/components` | Live component catalogue, modal/tabs keyboard navigation, copyable snippets |
 | Studio | `/studio` | Visual builder canvas, section editing, style controls, local storage state |
-| Backend Health | `http://localhost:3000/api/health` | Express server status response |
+| Backend Health | `http://localhost:4000/api/health` | Express server status response |
 
 > **Routing note:** Next.js App Router provides the document and catch-all route. The existing React Router client app continues to handle product navigation during this migration.
 
