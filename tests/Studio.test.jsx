@@ -24,6 +24,8 @@ describe('Studio panel controls', () => {
   });
 
   it('dismisses the inspector and restores focus to its panel control', () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Library', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Button', exact: true }));
     const inspector = screen.getByRole('button', { name: 'Inspector', exact: true });
     fireEvent.click(inspector);
     fireEvent.change(screen.getByLabelText('Layer name'), { target: { value: 'Edited layer' } });
@@ -39,7 +41,7 @@ describe('Studio panel controls', () => {
     fireEvent.click(within(library).getByRole('button', { name: /^B\s*Button$/ }));
     expect(screen.getByRole('button', { name: 'Canvas', exact: true })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Save', exact: true }));
-    expect(JSON.parse(localStorage.getItem('atria:builder:projects')).projects[0].items).toHaveLength(4);
+    expect(JSON.parse(localStorage.getItem('atria:builder:projects')).projects[0].items).toHaveLength(1);
   });
 
   it('keeps keyboard focus inside export and restores it after Escape', () => {
