@@ -2,8 +2,7 @@
 
 ## 1. Current state
 
-Atria has a Vitest and Testing Library suite, a contribution-data validator, and no configured lint
-script. CI enforces contribution validation, the test suite, and a production build.
+Atria has a Vitest and Testing Library suite, Playwright browser regression checks, a contribution-data validator, and no configured lint script. GitHub Actions runs the unit/component suite, browser checks, contribution validation, and a production build.
 
 - `npm ci` installs the lockfile-defined dependency graph.
 - `npm test` runs the Vitest suite.
@@ -21,11 +20,12 @@ script. CI enforces contribution validation, the test suite, and a production bu
 | Contribution schema | `npm run validate:contributions` | Enforced in CI |
 | Automated unit/component tests | `npm test` | Enforced in CI |
 | Production build | `npm run build` | Enforced in CI |
-| Routes and navigation | Manual checks | Required for relevant changes |
+| Routes and navigation | Playwright smoke tests | Enforced in CI |
 | Editor and export behaviour | Manual checks | Required for relevant changes |
-| Responsive layout | Manual checks | Required for layout changes |
+| Responsive layout | Playwright viewport checks | Enforced in CI on desktop, iPad-sized and mobile contexts |
 | Keyboard and accessibility | Manual checks | Required for interactive changes |
-| Automated unit/component tests | Vitest and Testing Library | Configured |
+| Automated unit/component tests | Vitest and Testing Library | Enforced in CI |
+| Browser end-to-end checks | Playwright + Chromium | Enforced in CI |
 | Community data validation | Node.js validation script | Configured |
 | Linting and formatting | Not configured | Future work |
 
@@ -104,29 +104,40 @@ routing, also run `npm run build && npm run preview`.
 - [ ] Internal and external links go to the expected destinations.
 - [ ] Browser local-storage limitations are documented accurately.
 
-## 4. Future automated test layers
+## 4. Browser regression tests
 
-Recommended first targets:
+Playwright runs the application in real Chromium browser contexts for desktop, iPad-sized tablet, and mobile viewports. The current smoke suite covers the landing page, Explore overview and modules, Studio, and Docs. It checks that each route renders a main landmark and page heading without uncaught browser errors, and verifies the primary navigation links.
 
-1. **Unit tests:** preset transformations, token naming, CSS/JSON export generation, and persistence helpers.
-2. **Component tests:** palette editing, token filters, community contribution validation, copy feedback, and modal interactions.
-3. **End-to-end tests:** route navigation, deep-link refresh, resource edits, and export flows.
-4. **Accessibility tests:** automated landmark/label checks plus keyboard and screen-reader review.
+Responsive checks visit the landing page, Explore, Studio, and Docs at every configured viewport and fail if the document or body creates horizontal page overflow. The viewport metadata is also checked on mobile.
 
-A browser tool such as Playwright remains a candidate for end-to-end route and visual checks.
+Install the browser-test runner locally once, then install its Chromium browser:
 
-## 5. CI commands
+```bash
+npm install --no-save --package-lock=false @playwright/test@1.56.1
+npx playwright install chromium
+```
 
-The current CI workflow runs:
+Run browser checks with `npm run test:e2e`. Run the full local quality sequence with `npm run test:all`.
+
+## 5. Next automation targets
+
+1. Add interaction coverage for foundation editing, token import/export, and Studio save/restore flows.
+2. Add automated accessibility scans for labels, landmarks, contrast, and keyboard focus.
+3. Add visual snapshot baselines only after the responsive layouts stabilise.
+
+## 6. CI commands
+
+The GitHub Actions quality gate runs on pushes to `main`/`master`, pull requests, and manual dispatch. It runs the unit/component tests, contribution validation, production build, and a separate Playwright browser job.
 
 ```bash
 npm ci
-npm run validate:contributions
 npm test
+npm run validate:contributions
 npm run build
+npm run test:e2e
 ```
 
-Linting is not configured.
+The browser job installs the pinned Playwright runner and Chromium before running `npm run test:e2e`. Linting is not configured.
 
 ## Related documents
 
