@@ -3,7 +3,7 @@
 This section takes you from a fresh clone to a running local Atria instance. It assumes no prior
 knowledge of the repository.
 
-Atria combines a modern React 19 single-page application bundled with Vite 8, an Express API backend
+Atria combines a React 19 application hosted by the Next.js 16 App Router, an Express API backend
 scaffold (`server/index.js`), Prisma configuration (`prisma/schema.prisma`), and local browser-persisted
 workspaces (`src/data/studioStore.js`).
 
@@ -13,7 +13,7 @@ workspaces (`src/data/studioStore.js`).
 
 | Requirement | Why | Verified version |
 |---|---|---|
-| Node.js 20 or newer | Vite 8, React 19, and CI workflow | CI uses Node.js 20; verified on Node 20, 22, and 24 |
+| Node.js 20.9 or newer | Next.js 16, React 19, and CI workflow | CI uses Node.js 22 |
 | npm | Installs dependencies from `package-lock.json` | Bundled with Node.js (v10+) |
 | Git | Clone and contribute | Any current version |
 | A modern browser | Runs the React application and local storage | Chrome, Edge, Firefox, Safari |
@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite, typically `http://localhost:5173`.
+Open `http://localhost:3000`.
 
 ### Backend API (Optional)
 
@@ -50,7 +50,7 @@ Server runs on `http://localhost:3000/api/health` by default (configurable via `
 npm test
 ```
 
-Executes the Vitest test suite covering navigation journeys, token import, and keyboard accessibility.
+Executes the Vitest suite covering navigation journeys, token import, and keyboard accessibility. Playwright adds desktop, tablet, and mobile browser regression checks.
 
 ---
 
