@@ -444,3 +444,33 @@
 .builder-projects li button{height:30px;padding:0 10px;border:1px solid #393832;background:#171717;color:#EDEBE4;font:600 10px Manrope;cursor:pointer}
 .builder-projects li button:disabled{opacity:.45;cursor:default}
 .atria-builder .builder-projects li button.destructive{color:#F43F5E;border-color:#F43F5E}
+
+
+/* Tablet builder refinements: protect the canvas width and make controls readable. */
+@media screen and (min-width: 801px) and (max-width: 1100px) {
+  .atria-builder .builder-grid {
+    grid-template-columns: 190px minmax(320px, 1fr) 225px;
+  }
+  .atria-builder .builder-canvas-scroll { padding: 22px; }
+  .atria-builder .builder-artboard { min-width: 0; width: 100%; }
+  .atria-builder .builder-left-content,
+  .atria-builder .builder-inspector-content { padding-left: 12px; padding-right: 12px; }
+  .atria-builder .builder-tabs button { font-size: 10px; }
+  .atria-builder .builder-label,
+  .atria-builder .builder-inspector-content h3 { font-size: 10px; }
+  .atria-builder .builder-inspector-content label { font-size: 11px; line-height: 1.45; }
+  .atria-builder .builder-add-item b,
+  .atria-builder .builder-layer b { font-size: 12px; }
+  .atria-builder .builder-token b { font-size: 11px; }
+}
+@media screen and (max-width: 1100px) {
+  .atria-builder .builder-back,
+  .atria-builder .builder-actions button,
+  .atria-builder .builder-explore,
+  .atria-builder .builder-name { font-size: 12px; }
+  .atria-builder .builder-inspector-content label { font-size: 12px; }
+  .atria-builder .builder-inspector-content label > input:not([type=range]):not([type=color]) {
+    min-height: 38px;
+    font-size: 12px;
+  }
+}
