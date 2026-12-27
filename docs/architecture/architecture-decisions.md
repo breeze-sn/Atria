@@ -19,14 +19,15 @@ Status values:
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](adr/0001-react-vite-spa.md) | Use React 19 with Vite 6 as a client-side SPA | Accepted |
+| [0001](adr/0001-react-vite-spa.md) | Use React 19 with Vite 6 as a client-side SPA | Superseded by ADR-0009 |
 | [0002](adr/0002-react-router-explore-shell.md) | Use React Router with a nested `/explore` shell | Accepted |
 | [0003](adr/0003-docs-outside-router.md) | Render `/docs` through a pathname branch outside the router | Accepted with tradeoffs |
 | [0004](adr/0004-handwritten-css-tokens.md) | Use hand-written global CSS with CSS custom properties | Accepted with tradeoffs |
 | [0005](adr/0005-placeholder-implementation-briefs.md) | Represent unfinished Studio areas as implementation briefs | Accepted |
 | [0006](adr/0006-static-content-no-persistence.md) | Keep all content static with no persistence in the current scope | Accepted |
-| [0007](adr/0007-vercel-spa-rewrites.md) | Deploy as a static SPA on Vercel with rewrite fallback | Accepted |
+| [0007](adr/0007-vercel-spa-rewrites.md) | Deploy as a static SPA on Vercel with rewrite fallback | Superseded by ADR-0009 |
 | [0008](adr/0008-google-docs-product-design.md) | Keep product and design documents in Google Docs, engineering docs in the repo | Accepted with tradeoffs |
+| [0009](adr/0009-nextjs-app-router.md) | Use Next.js App Router as the runtime and deployment framework | Accepted |
 
 ---
 
