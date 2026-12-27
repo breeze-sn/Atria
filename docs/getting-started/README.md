@@ -42,7 +42,7 @@ Atria includes an Express backend scaffold exposing health check endpoints:
 npm run dev:server
 ```
 
-Server runs on `http://localhost:3000/api/health` by default (configurable via `PORT` in `.env`).
+Server runs on `http://localhost:4000/api/health` by default (configurable via `PORT` in `.env`).
 
 ### Run test suite
 
@@ -76,7 +76,7 @@ Executes the Vitest suite covering navigation journeys, token import, and keyboa
 | `/explore/tokens` | Interactive design token workspace with JSON import and CSS export |
 | `/explore/components` | Component library with live interactive examples and code snippets |
 | `/studio` | Interactive Studio visual builder workspace |
-| `http://localhost:3000/api/health` | Backend API health response (when `dev:server` is running) |
+| `http://localhost:4000/api/health` | Backend API health response (when `dev:server` is running) |
 
 ---
 
