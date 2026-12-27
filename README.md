@@ -10,7 +10,7 @@
 
 **An open-source design system studio for discovering, customising, and shipping reusable interface foundations.**
 
-[Live studio](https://atriastudio.vercel.app) · [Explore resources](https://atriastudio.vercel.src/app/explore/foundations) · [Documentation](https://atriastudio.vercel.src/app/docs) · [Report a bug](https://github.com/breeze-sn/Atria/issues/new?template=bug_report.yml)
+[Live studio](https://atriastudio.vercel.app) · [Explore resources](https://atriastudio.vercel.app/explore/foundations) · [Documentation](https://atriastudio.vercel.app/docs) · [Report a bug](https://github.com/breeze-sn/Atria/issues/new?template=bug_report.yml)
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=141414)](https://react.dev/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -53,10 +53,10 @@ Examples are starting points, not a replacement for reviewing accessibility, val
 ## Product preview
 
 - **Website:** https://atriastudio.vercel.app
-- **Explore:** https://atriastudio.vercel.src/app/explore
-- **Foundations:** https://atriastudio.vercel.src/app/explore/foundations
-- **Tokens:** https://atriastudio.vercel.src/app/explore/tokens
-- **Components:** https://atriastudio.vercel.src/app/explore/components
+- **Explore:** https://atriastudio.vercel.app/explore
+- **Foundations:** https://atriastudio.vercel.app/explore/foundations
+- **Tokens:** https://atriastudio.vercel.app/explore/tokens
+- **Components:** https://atriastudio.vercel.app/explore/components
 
 ## Tech stack
 
@@ -114,7 +114,8 @@ Atria/
 ├── src/
 │   ├── data/                 # Starter resource data and local persistence
 │   ├── layouts/              # Explore Studio layout
-│   ├── pages/                # Foundations, Tokens, Components, Overview, Studio
+│   ├── views/                # Foundations, Tokens, Components, Overview, Studio
+│   ├── app/                  # Next.js App Router document and client entry
 │   ├── App.jsx
 │   ├── Docs.jsx
 │   └── index.css
