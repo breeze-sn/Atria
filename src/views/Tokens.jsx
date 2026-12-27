@@ -80,6 +80,7 @@ export default function Tokens(){
  } : control;
 
  return <div className="studio-page">
+  <h1 className="sr-only">Tokens</h1>
   <div className="section-index">[ STUDIO / TOKENS ]</div>
   <div className="studio-page-heading">
    <div><span className="studio-status">DESIGN VALUES / DEVELOPER READY</span><h2>Tokens</h2></div>
