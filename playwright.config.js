@@ -21,7 +21,7 @@ export default defineConfig({
     },
     {
       name: 'chromium-tablet',
-      use: { ...devices['iPad (gen 7)'], defaultBrowserType: 'chromium' },
+      use: { ...devices['iPad (gen 7)'], browserName: 'chromium' },
     },
     {
       name: 'chromium-mobile',
