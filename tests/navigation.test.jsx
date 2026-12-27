@@ -90,11 +90,11 @@ describe('direct nested route entry', () => {
   ])('keeps %s on a fresh mount at the same URL', (path, heading) => {
     const view = loadDocument(path);
     expect(window.location.pathname).toBe(path);
-    expect(screen.getByRole('heading', { name: heading, exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: heading, exact: true, level: 2 })).toBeInTheDocument();
 
     view.unmount();
     render(<App />);
     expect(window.location.pathname).toBe(path);
-    expect(screen.getByRole('heading', { name: heading, exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: heading, exact: true, level: 2 })).toBeInTheDocument();
   });
 });
