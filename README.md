@@ -151,7 +151,7 @@ Atria welcomes contributions in product design, frontend engineering, accessibil
 2. Check existing issues before starting work.
 3. For substantial changes, open an issue to agree on scope.
 4. Create a focused branch and make the change.
-5. Run `npm ci` and `npm run build`.
+5. Run `npm install`, `npm test`, and `npm run build`.
 6. Update documentation and include screenshots for visual changes.
 7. Open a pull request using the repository template.
 
@@ -164,8 +164,8 @@ Please do not submit cosmetic commit or PR spam. Focused, reviewed changes are m
 - [x] Foundations resource library and editable resource pages
 - [x] Token collection with search, editing, and exports
 - [x] Interactive component examples with React and CSS snippets
-- [ ] Automated unit and browser tests
-- [ ] Accessibility audit and component-level keyboard testing
+- [x] Automated unit and browser tests
+- [ ] Accessibility audit and expanded component-level keyboard testing
 - [ ] Shared resource publishing and version history
 - [ ] Accounts, team workspaces, and cloud synchronisation
 - [ ] Community-contributed resource collections
