@@ -2,7 +2,7 @@
 
 **Status:** Implemented, local
 **Routes:** `/explore/foundations` and `/explore/foundations/:categoryId/:resourceId`
-**Source:** `src/pages/Foundations.jsx`, `src/data/studioStore.js`
+**Source:** `src/views/Foundations.jsx`, `src/data/studioStore.js`
 
 Foundations is a browsable library of starter design resources. People can choose a preset, open its detail page, customise values, and export the result.
 
