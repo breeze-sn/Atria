@@ -2,7 +2,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import Studio from '../src/pages/Studio.jsx';
+import Studio from '../src/views/Studio.jsx';
 
 beforeEach(() => {
   localStorage.clear();
