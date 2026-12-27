@@ -2,7 +2,7 @@
 
 **Status:** Implemented, limited
 **Route:** `/explore/components`
-**Source:** `src/pages/Components.jsx`
+**Source:** `src/views/Components.jsx`
 
 The Components page is a curated catalogue of ten reusable interface examples. Each entry includes an interactive live preview with light and dark mode toggling, state and variant switchers, and copy-ready React and CSS snippets.
 
@@ -372,7 +372,7 @@ A labelled checkbox control for independent binary settings and multi-select for
 
 ## 3. Preview and snippet workflow
 
-The Components studio page (`src/pages/Components.jsx`) offers an interactive testing and copying environment:
+The Components studio page (`src/views/Components.jsx`) offers an interactive testing and copying environment:
 
 ```mermaid
 flowchart TD
@@ -405,7 +405,7 @@ The components in Atria are self-contained reference implementations designed to
 
 ## 5. Current limitations
 
-- **Static in-memory array:** Component definitions are stored in a local JavaScript array within `src/pages/Components.jsx`; there is no database or remote API.
+- **Static in-memory array:** Component definitions are stored in a local JavaScript array within `src/views/Components.jsx`; there is no database or remote API.
 - **No standalone package:** Atria does not publish an npm package or CLI generator (`npx atria add <component>`).
 - **Embedded preview:** Previews run directly inside the Explore Studio DOM rather than an isolated `<iframe>` sandbox.
 - **Limited state matrix:** Previews demonstrate key states (e.g. default, error, disabled), but do not render an exhaustive matrix of every pseudo-state simultaneously.
