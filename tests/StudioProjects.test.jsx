@@ -34,7 +34,7 @@ describe('Studio projects', () => {
 
     click('Open Alpha', showProjects());
     expect(nameInput()).toHaveValue('Alpha');
-    expect(screen.getByText('1 ITEMS')).toBeInTheDocument();
+    expect(screen.getByText('1 COMPONENT')).toBeInTheDocument();
     reload();
     expect(nameInput()).toHaveValue('Alpha');
   });
