@@ -10,7 +10,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate:contributions": "node scripts/validate-community-contributions.js"
+    "validate:contributions": "node scripts/validate-community-contributions.js",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e && npm run build"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
