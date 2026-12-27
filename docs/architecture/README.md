@@ -27,12 +27,12 @@ not pretend otherwise. It describes the real boundaries and marks future directi
 
 ## Architectural summary
 
-Atria is a **single-page, client-rendered application**.
+Atria is hosted by the **Next.js App Router**. The current product interface is mounted as a client-rendered React application inside a catch-all App Router page.
 
 ```mermaid
 flowchart LR
-  Browser([Browser]) -->|HTTPS| Host[Vercel static hosting]
-  Host -->|index.html + assets| App[React SPA]
+  Browser([Browser]) -->|HTTPS| Host[Vercel Next.js hosting]
+  Host -->|App Router document| App[React 19 client application]
   App -->|landing, studio shell| UI[Local React components]
   App -->|/docs cards| External[Google Docs]
   App -->|links| GitHub[GitHub]
@@ -41,14 +41,14 @@ flowchart LR
 
 Key facts:
 
-- **Framework:** React 19 with JSX, built by Vite 6.
+- **Framework:** Next.js 16 App Router with React 19 and JSX.
 - **Routing:** React Router 7 for `/`, `/explore/*`, and redirects.
 - **Documentation hub:** `/docs` is rendered by a pathname branch in `src/main.jsx`, outside the
   router.
 - **Styling:** one global CSS file with CSS custom properties, not Tailwind or CSS-in-JS.
 - **State:** local `useState` only; URL is the source of truth for navigation.
 - **Data:** static arrays in source files. No API, database, or persistence.
-- **Deployment:** static `dist/` output with SPA fallback rewrites on Vercel.
+- **Deployment:** Next.js application deployed through Vercel's native framework integration.
 - **Quality automation:** GitHub Actions installs dependencies and verifies the production build.
   There are no automated tests or lint scripts.
 - **Product maturity:** the shell and landing experience are implemented; Studio workspaces are
