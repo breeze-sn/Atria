@@ -5,7 +5,7 @@
 Install:
 
 - **Git** — https://git-scm.com/
-- **Node.js 20 or newer** — https://nodejs.org/ (Node 20 LTS, 22, and 24 are verified)
+- **Node.js 20.9 or newer** — https://nodejs.org/ (Node 20 LTS, 22, and 24 are verified)
 - **npm** — included with Node.js (v10 or newer)
 
 Verify your tools:
@@ -16,7 +16,7 @@ npm --version
 git --version
 ```
 
-Expected: Node.js `v20.x` or newer. The CI workflow uses Node.js 20. Local verification has also been
+Expected: Node.js `v20.x` or newer. The CI workflow uses Node.js 22. Local verification has also been
 performed with Node.js 22 and 24.
 
 ---
@@ -55,13 +55,13 @@ across dependencies.
 
 ### Reproducible install
 
-For a clean, lockfile-exact install (matching CI):
+For a clean install after dependency changes, use:
 
 ```bash
 npm ci
 ```
 
-`npm ci` removes `node_modules/` and installs strictly from the lockfile.
+`npm ci` requires the lockfile to be in sync with `package.json`. During this migration, use `npm install` to refresh the lockfile after installing Next.js.
 
 ---
 
@@ -94,11 +94,11 @@ npm run dev
 (Or `npm run dev:client`). Vite prints a local URL:
 
 ```text
-VITE v8.x  ready in ... ms
-➜  Local:   http://localhost:5173/
+▲ Next.js
+- Local:   http://localhost:3000
 ```
 
-Open the URL in a modern browser.
+Open `http://localhost:3000` in a modern browser.
 
 If port `5173` is already in use, Vite selects the next available port and prints it. You can request a
 specific port:
@@ -127,14 +127,14 @@ curl http://localhost:3000/api/health
 
 | URL | Expected result |
 |---|---|
-| `http://localhost:5173/` | Landing page with interactive playground and foundations |
-| `http://localhost:5173/docs` | Documentation hub |
-| `http://localhost:5173/explore` | Explore Studio overview dashboard with navigation cards |
-| `http://localhost:5173/explore/foundations` | Foundations catalogue |
-| `http://localhost:5173/explore/foundations/:categoryId/:resourceId` | Resource detail editor (e.g. `/explore/foundations/colour/warm-earth`) |
-| `http://localhost:5173/explore/tokens` | Design tokens editor with import and export |
-| `http://localhost:5173/explore/components` | Component library catalogue and preview snippets |
-| `http://localhost:5173/studio` | Interactive Studio visual builder workspace |
+| `http://localhost:3000/` | Landing page with interactive playground and foundations |
+| `http://localhost:3000/docs` | Documentation hub |
+| `http://localhost:3000/explore` | Explore Studio overview dashboard with navigation cards |
+| `http://localhost:3000/explore/foundations` | Foundations catalogue |
+| `http://localhost:3000/explore/foundations/:categoryId/:resourceId` | Resource detail editor (e.g. `/explore/foundations/colour/warm-earth`) |
+| `http://localhost:3000/explore/tokens` | Design tokens editor with import and export |
+| `http://localhost:3000/explore/components` | Component library catalogue and preview snippets |
+| `http://localhost:3000/studio` | Interactive Studio visual builder workspace |
 | `http://localhost:3000/api/health` | JSON response: `{"status":"ok",...}` |
 
 ---
@@ -158,34 +158,25 @@ specifications).
 npm run build
 ```
 
-Expected output includes a successful Vite build and files in `dist/`:
+Expected output includes a successful Next.js production build and generated `.next/` output:
 
 ```text
-dist/index.html
-dist/assets/index-*.css
-dist/assets/index-*.js
+ .next/
 ```
 
-Then preview the production build locally:
+Then run the production server locally:
 
 ```bash
-npm run preview
+npm run start
 ```
 
-Open the printed URL (typically `http://localhost:4173/`). Direct navigation to client routes works
-because Vite preview provides SPA fallback. In production, Vercel provides equivalent fallback through
-`vercel.json` rewrites.
+Open `http://localhost:3000`. Next.js handles direct route requests; Vercel uses its native Next.js integration.
 
 ---
 
 ## 9. Reproduce CI locally
 
-CI performs:
-
-```bash
-npm ci
-npm run build
-```
+CI installs dependencies, runs Vitest and Playwright regression suites, validates community contributions, and runs `npm run build`.
 
 Local verification before pushing should also include tests:
 
@@ -200,10 +191,10 @@ npm run build
 
 | Problem | Likely cause | Fix |
 |---|---|---|
-| `node: command not found` | Node.js not installed or not on PATH | Install Node.js 20+ and reopen the terminal |
-| Unsupported engine or Vite error | Node.js too old | Upgrade to Node.js 20+ |
+| `node: command not found` | Node.js not installed or not on PATH | Install Node.js 20.9+ and reopen the terminal |
+| Unsupported engine or Next.js error | Node.js too old | Upgrade to Node.js 20.9+ |
 | `npm install` peer dependency conflict | npm resolving strict peer trees | Ensure `.npmrc` has `legacy-peer-deps=true` or pass `--legacy-peer-deps` |
-| Port `5173` already in use | Another Vite dev server running | Vite will pick next port, or specify `--port 3001` |
+| Port `5173` already in use | Another Vite dev server running | Next.js will report a port conflict; specify `--port 3001` |
 | Port `3000` already in use | Express server collision | Change `PORT` in `.env` or stop the conflicting process |
 | `vitest: command not found` | Dependencies not installed | Run `npm install` first |
 | Vitest out of memory on Windows (`Zone Allocation failed`) | JSDOM concurrency memory overhead | Run with `npx vitest run --poolOptions.threads.singleThread` |
