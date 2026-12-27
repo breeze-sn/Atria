@@ -18,14 +18,14 @@ This section describes the Atria product as implemented in the repository. Statu
 | Public landing page and responsive visual system | Implemented | `/` | `src/App.jsx`, `src/index.css` |
 | Documentation hub | Implemented | `/docs` | `src/Docs.jsx` |
 | Explore Studio shell and navigation | Implemented | `/explore/*` | `src/layouts/DashboardLayout.jsx` |
-| Foundations resource library | Implemented | `/explore/foundations` | `src/pages/Foundations.jsx` |
-| Foundation presets and editable detail pages | Implemented, local | `/explore/foundations/:categoryId/:resourceId` | `src/pages/Foundations.jsx` |
-| Foundation CSS and JSON export | Implemented, local | Foundation detail routes | `src/pages/Foundations.jsx` |
-| Token search, filters, add/edit/delete | Implemented, local | `/explore/tokens` | `src/pages/Tokens.jsx` |
-| Token CSS and JSON export | Implemented, local | `/explore/tokens` | `src/pages/Tokens.jsx` |
-| Component library with live examples | Implemented, limited | `/explore/components` | `src/pages/Components.jsx` |
-| React and CSS component snippets | Implemented | `/explore/components` | `src/pages/Components.jsx` |
-| Community palettes, token sets, and component designs | Implemented, static | `/explore/community` | `community/`, `src/pages/Community.jsx` |
+| Foundations resource library | Implemented | `/explore/foundations` | `src/views/Foundations.jsx` |
+| Foundation presets and editable detail pages | Implemented, local | `/explore/foundations/:categoryId/:resourceId` | `src/views/Foundations.jsx` |
+| Foundation CSS and JSON export | Implemented, local | Foundation detail routes | `src/views/Foundations.jsx` |
+| Token search, filters, add/edit/delete | Implemented, local | `/explore/tokens` | `src/views/Tokens.jsx` |
+| Token CSS and JSON export | Implemented, local | `/explore/tokens` | `src/views/Tokens.jsx` |
+| Component library with live examples | Implemented, limited | `/explore/components` | `src/views/Components.jsx` |
+| React and CSS component snippets | Implemented | `/explore/components` | `src/views/Components.jsx` |
+| Community palettes, token sets, and component designs | Implemented, static | `/explore/community` | `community/`, `src/views/Community.jsx` |
 | Community contribution validation | Implemented | `npm run validate:contributions` | `src/data/communityValidation.js`, `scripts/validate-community-contributions.js` |
 | Local browser persistence | Implemented, local | Foundations and Tokens | `src/data/studioStore.js` |
 | Hosted accounts, team sync, publishing | Planned | — | — |
