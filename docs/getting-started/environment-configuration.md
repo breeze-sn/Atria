@@ -19,7 +19,7 @@ No secrets or external API keys are required to run the local application or tes
 
 | Variable | Default in `.env.example` | Scope | Purpose |
 |---|---|---|---|
-| `PORT` | `3000` | Backend | Port used by the Express server in `server/index.js` |
+| `PORT` | `4000` | Backend | Port used by the Express server in `server/index.js` |
 | `DATABASE_URL` | `postgresql://...` | Backend / Prisma | Database connection string used by `prisma/schema.prisma` |
 
 ---
