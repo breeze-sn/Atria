@@ -26,11 +26,11 @@ for (const route of routes) {
 test('primary navigation reaches the library and studio', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: /explore library/i }).first().click()
-  await expect(page).toHaveURL(/\\/explore$/)
+  await expect(page).toHaveURL(url => url.pathname === '/explore')
   await expect(page.getByRole('main')).toBeVisible()
 
   await page.goto('/')
   await page.getByRole('link', { name: /open studio/i }).first().click()
-  await expect(page).toHaveURL(/\\/studio$/)
+  await expect(page).toHaveURL(url => url.pathname === '/studio')
   await expect(page.locator('main')).toBeVisible()
 })
