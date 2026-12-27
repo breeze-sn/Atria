@@ -20,10 +20,10 @@ with it.
 | `src/App.jsx` | Application | Landing page, router, route table, redirects |
 | `src/Docs.jsx` | Page | Documentation hub and outbound document cards |
 | `src/layouts/DashboardLayout.jsx` | Layout | Explore Studio header, sidebar, footer, outlet |
-| `src/pages/Foundations.jsx` | Page | Static Foundations implementation brief |
-| `src/pages/Tokens.jsx` | Page | Static Tokens implementation brief |
-| `src/pages/Components.jsx` | Page | Static Components implementation brief |
-| `src/pages/Community.jsx` | Page | Filterable community contribution catalogue |
+| `src/views/Foundations.jsx` | Page | Static Foundations implementation brief |
+| `src/views/Tokens.jsx` | Page | Static Tokens implementation brief |
+| `src/views/Components.jsx` | Page | Static Components implementation brief |
+| `src/views/Community.jsx` | Page | Filterable community contribution catalogue |
 | `src/data/communityContributions.js` | Data | Imports contribution JSON and filters invalid records |
 | `src/data/communityValidation.js` | Validation | Checks contribution shape, values, URLs, and duplicate IDs |
 | `community/{palettes,tokens,components}/*.json` | Content | Static, reviewed contribution records |
@@ -324,7 +324,7 @@ The hub header states `03 COLLECTIONS · 06 DOCUMENTS` and the content heading s
 
 ## 6. Studio briefs
 
-### 6.1 Foundations: `src/pages/Foundations.jsx`
+### 6.1 Foundations: `src/views/Foundations.jsx`
 
 Data: `tasks` array.
 
@@ -344,7 +344,7 @@ Rendered structure:
 - `.studio-task-list` with `.studio-task` articles
 - `.studio-dev-note` with four developer notes
 
-### 6.2 Tokens: `src/pages/Tokens.jsx`
+### 6.2 Tokens: `src/views/Tokens.jsx`
 
 Data: `stages` array.
 
@@ -358,7 +358,7 @@ The developer notes describe a future token schema with ID, name, category, valu
 primitive/semantic references, validation, and CSS/JSON exports. These are **planned**, not
 implemented.
 
-### 6.3 Components: `src/pages/Components.jsx`
+### 6.3 Components: `src/views/Components.jsx`
 
 Data: `componentParts` array of `[title, description]` tuples.
 
