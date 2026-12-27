@@ -98,7 +98,7 @@ To run the optional health-check server in a second terminal:
 npm run dev:server
 ```
 
-The server listens on port 3000 by default. Check `/api/health`. Database-backed features are not yet connected; see `.env.example` before configuring the Prisma scaffold.
+The server listens on port 4000 by default. Check `/api/health`. Database-backed features are not yet connected; see `.env.example` before configuring the Prisma scaffold.
 
 ## Repository structure
 
