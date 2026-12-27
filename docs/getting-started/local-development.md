@@ -61,16 +61,16 @@ automatically when files inside `server/` change.
 | Route definitions | `src/App.jsx` |
 | Documentation hub | `src/Docs.jsx` |
 | Explore dashboard shell (header, sidebar) | `src/layouts/DashboardLayout.jsx` |
-| Explore Overview dashboard | `src/pages/Overview.jsx` |
-| Foundations catalogue & resource detail | `src/pages/Foundations.jsx` |
-| Tokens workspace & JSON import review | `src/pages/Tokens.jsx`, `src/data/tokenImport.js` |
-| Component catalogue & previews | `src/pages/Components.jsx` |
-| Studio visual builder & persistence store | `src/pages/Studio.jsx`, `src/pages/studio.css`, `src/data/studioStore.js` |
+| Explore Overview dashboard | `src/views/Overview.jsx` |
+| Foundations catalogue & resource detail | `src/views/Foundations.jsx` |
+| Tokens workspace & JSON import review | `src/views/Tokens.jsx`, `src/data/tokenImport.js` |
+| Component catalogue & previews | `src/views/Components.jsx` |
+| Studio visual builder & persistence store | `src/views/Studio.jsx`, `src/views/studio.css`, `src/data/studioStore.js` |
 | Visual styles & design tokens | `src/index.css` |
 | Backend server & API routes | `server/index.js`, `server/routes/health.js` |
 | Prisma database configuration | `prisma/schema.prisma` |
 | Automated test suite | `tests/App.test.jsx`, `tests/ComponentsKeyboard.test.jsx`, `tests/navigation.test.jsx`, `tests/TokensImport.test.jsx`, `tests/tokenImport.test.js` |
-| App runtime and dependencies | `app/`, `next.config.mjs`, `package.json`, `.npmrc` |
+| App runtime and dependencies | `src/app/`, `next.config.mjs`, `package.json`, `.npmrc` |
 | Unit-test runner configuration | `vite.config.js` (Vitest configuration only) |
 | Deployment & rewrites | `vercel.json` |
 | Documentation | `docs/` and root `.md` files |
@@ -81,13 +81,13 @@ automatically when files inside `server/` change.
 
 ### Add or edit a design foundation
 
-1. Update or add resources in `src/pages/Foundations.jsx`.
+1. Update or add resources in `src/views/Foundations.jsx`.
 2. Test both the catalogue overview (`/explore/foundations`) and resource detail routes (`/explore/foundations/:categoryId/:resourceId`).
 3. Verify that edits persist locally in browser storage and test reset functionality.
 
 ### Work on tokens and token import
 
-1. Tokens are rendered and filtered in `src/pages/Tokens.jsx`.
+1. Tokens are rendered and filtered in `src/views/Tokens.jsx`.
 2. The import and review parsing logic is contained in `src/data/tokenImport.js`.
 3. When updating token parsing or validation, run tests:
    ```bash
@@ -96,7 +96,7 @@ automatically when files inside `server/` change.
 
 ### Add or update component examples
 
-1. Open `src/pages/Components.jsx`.
+1. Open `src/views/Components.jsx`.
 2. Follow accessibility standards: ensure keyboard navigation (arrow keys for tabs, Escape / focus trap for modals).
 3. Verify with the keyboard test suite:
    ```bash
