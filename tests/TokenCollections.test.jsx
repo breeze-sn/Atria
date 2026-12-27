@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import Tokens from '../src/pages/Tokens.jsx';
+import Tokens from '../src/views/Tokens.jsx';
 
 const nameField = () => screen.getByRole('textbox', { name: 'New collection name' });
 

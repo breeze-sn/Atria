@@ -4,10 +4,10 @@
 
 Atria has a Vitest and Testing Library suite, Playwright browser regression checks, a contribution-data validator, and no configured lint script. GitHub Actions runs the unit/component suite, browser checks, contribution validation, and a production build.
 
-- `npm ci` installs the lockfile-defined dependency graph.
+- `npm install` resolves and installs the dependencies declared in `package.json`.
 - `npm test` runs the Vitest suite.
 - `npm run validate:contributions` validates community JSON files.
-- `npm run build` verifies that Vite can compile the application.
+- `npm run build` verifies the Next.js production build.
 - GitHub Actions runs contribution validation, tests, and the production build for pushes and pull
   requests targeting `main`.
 - UI behaviour still needs focused manual verification.
@@ -16,7 +16,7 @@ Atria has a Vitest and Testing Library suite, Playwright browser regression chec
 
 | Gate | Mechanism | Status |
 |---|---|---|
-| Dependency install | `npm ci` | Enforced in CI |
+| Dependency install | `npm install` | Enforced in CI |
 | Contribution schema | `npm run validate:contributions` | Enforced in CI |
 | Automated unit/component tests | `npm test` | Enforced in CI |
 | Production build | `npm run build` | Enforced in CI |
@@ -31,8 +31,7 @@ Atria has a Vitest and Testing Library suite, Playwright browser regression chec
 
 ## 3. Manual test matrix
 
-Run checks with `npm test`, `npm run validate:contributions`, and `npm run build`. For production
-routing, also run `npm run build && npm run preview`.
+Run checks with `npm test`, `npm run validate:contributions`, and `npm run build`. For production routing, run `npm run build && npm run start`.
 
 ### Routes
 
@@ -130,7 +129,7 @@ Run browser checks with `npm run test:e2e`. Run the full local quality sequence 
 The GitHub Actions quality gate runs on pushes to `main`/`master`, pull requests, and manual dispatch. It runs the unit/component tests, contribution validation, production build, and a separate Playwright browser job.
 
 ```bash
-npm ci
+npm install
 npm test
 npm run validate:contributions
 npm run build

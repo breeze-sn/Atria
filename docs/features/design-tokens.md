@@ -2,7 +2,7 @@
 
 **Status:** Implemented, local
 **Route:** `/explore/tokens`
-**Source:** `src/pages/Tokens.jsx`, `src/data/studioStore.js`
+**Source:** `src/views/Tokens.jsx`, `src/data/studioStore.js`
 
 The Tokens workspace organizes reusable design values into built-in and named collections. It supports search, inline editing, and client-side exports.
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import Studio from '../src/pages/Studio.jsx';
+import Studio from '../src/views/Studio.jsx';
 
 beforeEach(() => {
   localStorage.clear();
@@ -24,22 +24,24 @@ describe('Studio panel controls', () => {
   });
 
   it('dismisses the inspector and restores focus to its panel control', () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Library', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Button', exact: true }));
     const inspector = screen.getByRole('button', { name: 'Inspector', exact: true });
     fireEvent.click(inspector);
     fireEvent.change(screen.getByLabelText('Layer name'), { target: { value: 'Edited layer' } });
     fireEvent.click(screen.getByRole('button', { name: 'Return to canvas' }));
     expect(inspector).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Canvas', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Edited layer', { selector: '.builder-canvas-item > button' })).toBeInTheDocument();
+    expect(screen.getByText('Edited layer', { selector: '.builder-layer b' })).toBeInTheDocument();
   });
 
   it('returns an added component to the canvas and saves the updated workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Library', exact: true }));
     const library = screen.getByRole('complementary', { name: 'Component library tools' });
-    fireEvent.click(within(library).getByRole('button', { name: /^B\s*Button$/ }));
+    fireEvent.click(within(library).getByRole('button', { name: 'Button', exact: true }));
     expect(screen.getByRole('button', { name: 'Canvas', exact: true })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Save', exact: true }));
-    expect(JSON.parse(localStorage.getItem('atria:builder:projects')).projects[0].items).toHaveLength(4);
+    expect(JSON.parse(localStorage.getItem('atria:builder:projects')).projects[0].items).toHaveLength(1);
   });
 
   it('keeps keyboard focus inside export and restores it after Escape', () => {

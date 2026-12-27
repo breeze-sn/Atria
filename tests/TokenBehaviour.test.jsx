@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import Tokens from '../src/pages/Tokens.jsx';
+import Tokens from '../src/views/Tokens.jsx';
 
 const fixture = [
   { id: 'accent', name: 'color.accent', value: '#112233', type: 'color', description: 'Brand anchor', group: 'Primitive' },

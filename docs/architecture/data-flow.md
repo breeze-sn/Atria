@@ -19,12 +19,12 @@ compiled into the frontend bundle.
 | Palette swatches | `src/App.jsx` `swatches` | Static array of hex strings | Build-time |
 | Playground tabs | `src/App.jsx` JSX literal | Static array of names | Build-time |
 | Documentation collections | `src/Docs.jsx` `groups` | Static nested array | Build-time |
-| Foundations brief tasks | `src/pages/Foundations.jsx` `tasks` | Static array | Build-time |
-| Tokens brief stages | `src/pages/Tokens.jsx` `stages` | Static array | Build-time |
-| Components brief parts | `src/pages/Components.jsx` `componentParts` | Static array of tuples | Build-time |
+| Foundations brief tasks | `src/views/Foundations.jsx` `tasks` | Static array | Build-time |
+| Tokens brief stages | `src/views/Tokens.jsx` `stages` | Static array | Build-time |
+| Components brief parts | `src/views/Components.jsx` `componentParts` | Static array of tuples | Build-time |
 | Studio navigation | `src/layouts/DashboardLayout.jsx` `sections` | Static array | Build-time |
 | Community contributions | `community/{palettes,tokens,components}/*.json` | Validated JSON modules | Build-time |
-| Community filtering | `src/pages/Community.jsx` | Local `useState` selection | Until navigation |
+| Community filtering | `src/views/Community.jsx` | Local `useState` selection | Until navigation |
 | Current route | Browser URL / React Router | Runtime | User navigation |
 | Playground selection | React `useState` | Runtime | User click |
 | Copy feedback | React `useState` | Runtime | Clipboard promise |

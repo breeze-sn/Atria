@@ -2,7 +2,7 @@
 
 **Status:** Implemented workspace and resource areas
 **Routes:** `/explore`, `/explore/foundations/*`, `/explore/tokens`, `/explore/components`, `/explore/community`
-**Sources:** `src/layouts/DashboardLayout.jsx`, `src/pages/*.jsx`, `src/App.jsx`
+**Sources:** `src/layouts/DashboardLayout.jsx`, `src/views/*.jsx`, `src/App.jsx`
 
 Explore Studio is the product workspace for Atria's foundations, tokens, and component examples.
 
@@ -34,11 +34,11 @@ Explore Studio is the product workspace for Atria's foundations, tokens, and com
 
 | Section | Source | Current capability |
 |---|---|---|
-| Overview | `src/pages/Overview.jsx` | Workspace introduction and links to core areas |
-| Foundations | `src/pages/Foundations.jsx` | Preset library, resource editor, local customisation, CSS/JSON export |
-| Tokens | `src/pages/Tokens.jsx` | Search, group filters, add/edit/delete, copy, CSS/JSON export |
-| Components | `src/pages/Components.jsx` | Ten live examples and copy-ready React/CSS snippets |
-| Community | `src/pages/Community.jsx` | Validated, static community contributions with attribution and source links |
+| Overview | `src/views/Overview.jsx` | Workspace introduction and links to core areas |
+| Foundations | `src/views/Foundations.jsx` | Preset library, resource editor, local customisation, CSS/JSON export |
+| Tokens | `src/views/Tokens.jsx` | Search, group filters, add/edit/delete, copy, CSS/JSON export |
+| Components | `src/views/Components.jsx` | Ten live examples and copy-ready React/CSS snippets |
+| Community | `src/views/Community.jsx` | Validated, static community contributions with attribution and source links |
 
 Read the [feature overview](README.md) and the section-specific documents for exact capability boundaries.
 
@@ -52,7 +52,7 @@ the app.
 
 ## 5. Adding a section
 
-1. Create a page component in `src/pages/`.
+1. Create a page component in `src/views/`.
 2. Add a child route in `src/App.jsx`.
 3. Add the navigation entry in `src/layouts/DashboardLayout.jsx`.
 4. Reuse the existing visual language and ensure the layout works on narrow screens.

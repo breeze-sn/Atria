@@ -3,7 +3,7 @@
 **Status:** Implemented, static\
 **Route:** `/explore/community`\
 **Sources:** `community/`, `src/data/communityContributions.js`, `src/data/communityValidation.js`,
-`src/pages/Community.jsx`
+`src/views/Community.jsx`
 
 The Community page browses repository-submitted colour palettes, design token sets, and component
 designs. Visitors can filter by resource type and inspect token values, palette swatches, component

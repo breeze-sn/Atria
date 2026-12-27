@@ -13,7 +13,7 @@
 [Live studio](https://atriastudio.vercel.app) · [Explore resources](https://atriastudio.vercel.app/explore/foundations) · [Documentation](https://atriastudio.vercel.app/docs) · [Report a bug](https://github.com/breeze-sn/Atria/issues/new?template=bug_report.yml)
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=141414)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-20201E?logo=github)](CONTRIBUTING.md)
 
@@ -61,7 +61,7 @@ Examples are starting points, not a replacement for reviewing accessibility, val
 ## Tech stack
 
 - React 19 and React DOM
-- Vite 8
+- Next.js 16 App Router
 - Vitest and React Testing Library
 - React Router
 - JavaScript and CSS
@@ -70,7 +70,7 @@ Examples are starting points, not a replacement for reviewing accessibility, val
 - Express health-check server scaffold
 - Prisma configuration scaffold for PostgreSQL
 
-The frontend is a client-rendered application. The current resource collections are local starter data; Atria does not yet provide hosted accounts, cloud sync, collaborative editing, or community publishing. The Express server currently exposes a health endpoint, and the Prisma schema is an initial database scaffold.
+The frontend is hosted by Next.js App Router. The current product UI remains a client-rendered React application during this migration, preserving its existing React Router journeys and browser interactions. The current resource collections are local starter data; Atria does not yet provide hosted accounts, cloud sync, collaborative editing, or community publishing. The Express server currently exposes a health endpoint, and the Prisma schema is an initial database scaffold.
 
 ## Run locally
 
@@ -79,17 +79,17 @@ The frontend is a client-rendered application. The current resource collections 
 ```bash
 git clone https://github.com/breeze-sn/Atria.git
 cd Atria
-npm ci
+npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually http://localhost:5173).
+Open http://localhost:3000.
 
-To create and preview a production build:
+To create and run a production build:
 
 ```bash
 npm run build
-npm run preview
+npm run start
 ```
 
 To run the optional health-check server in a second terminal:
@@ -98,7 +98,7 @@ To run the optional health-check server in a second terminal:
 npm run dev:server
 ```
 
-The server listens on port 3000 by default. Check `/api/health`. Database-backed features are not yet connected; see `.env.example` before configuring the Prisma scaffold.
+The server listens on port 4000 by default. Check `/api/health`. Database-backed features are not yet connected; see `.env.example` before configuring the Prisma scaffold.
 
 ## Repository structure
 
@@ -114,23 +114,25 @@ Atria/
 ├── src/
 │   ├── data/                 # Starter resource data and local persistence
 │   ├── layouts/              # Explore Studio layout
-│   ├── pages/                # Foundations, Tokens, Components, Overview, Studio
+│   ├── views/                # Foundations, Tokens, Components, Overview, Studio
+│   ├── app/                  # Next.js App Router document and client entry
 │   ├── App.jsx
 │   ├── Docs.jsx
 │   └── index.css
 ├── tests/                    # Vitest unit and integration test suites
-├── index.html
 ├── package.json
 ├── package-lock.json
+├── src/app/                     # Next.js App Router document and catch-all client entry
+├── next.config.mjs
 └── vercel.json
 ```
 
 ## Quality checks
 
-The GitHub Actions workflow installs the locked dependencies and runs the Vite production build on pushes and pull requests to `main`.
+The GitHub Actions workflow installs dependencies, runs unit and browser regression tests, validates community contributions, and builds the Next.js application on pushes and pull requests.
 
 ```bash
-npm ci
+npm install
 npm run build
 ```
 
@@ -150,7 +152,7 @@ Atria welcomes contributions in product design, frontend engineering, accessibil
 2. Check existing issues before starting work.
 3. For substantial changes, open an issue to agree on scope.
 4. Create a focused branch and make the change.
-5. Run `npm ci` and `npm run build`.
+5. Run `npm install`, `npm test`, and `npm run build`.
 6. Update documentation and include screenshots for visual changes.
 7. Open a pull request using the repository template.
 
@@ -163,8 +165,8 @@ Please do not submit cosmetic commit or PR spam. Focused, reviewed changes are m
 - [x] Foundations resource library and editable resource pages
 - [x] Token collection with search, editing, and exports
 - [x] Interactive component examples with React and CSS snippets
-- [ ] Automated unit and browser tests
-- [ ] Accessibility audit and component-level keyboard testing
+- [x] Automated unit and browser tests
+- [ ] Accessibility audit and expanded component-level keyboard testing
 - [ ] Shared resource publishing and version history
 - [ ] Accounts, team workspaces, and cloud synchronisation
 - [ ] Community-contributed resource collections

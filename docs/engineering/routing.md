@@ -147,7 +147,7 @@ Vite preview provides SPA fallback locally, so direct route checks usually work 
 
 ### Add a Studio section
 
-1. Create `src/pages/YourSection.jsx`.
+1. Create `src/views/YourSection.jsx`.
 2. Import it in `src/App.jsx`.
 3. Add a child route under `/explore`:
 

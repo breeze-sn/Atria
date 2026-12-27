@@ -2,7 +2,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Studio from '../src/pages/Studio.jsx';
+import Studio from '../src/views/Studio.jsx';
 import { BACKUP_KEY, PROJECTS_KEY, loadWorkspace, updateWorkspace } from '../src/data/studioProjects.js';
 
 const open = () => render(<MemoryRouter><Studio /></MemoryRouter>);
@@ -20,6 +20,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear(); });
 describe('Studio projects', () => {
   it('creates a clean project and keeps each project separate across reloads', () => {
     open();
+    click('Button');
     retitle('Alpha');
     click('New project', showProjects());
     expect(screen.getByText('Your canvas is empty')).toBeInTheDocument();
@@ -27,13 +28,13 @@ describe('Studio projects', () => {
     click('Save');
     reload();
     expect(nameInput()).toHaveValue('Beta');
-    expect(named('Alpha').items).toHaveLength(3);
+    expect(named('Alpha').items).toHaveLength(1);
     expect(named('Beta').items).toHaveLength(0);
     expect(named('Beta').tokens.length).toBeGreaterThan(0);
 
     click('Open Alpha', showProjects());
     expect(nameInput()).toHaveValue('Alpha');
-    expect(screen.getByText('3 COMPONENTS')).toBeInTheDocument();
+    expect(screen.getByText('1 COMPONENT')).toBeInTheDocument();
     reload();
     expect(nameInput()).toHaveValue('Alpha');
   });
@@ -78,6 +79,7 @@ describe('Studio projects', () => {
 
   it('renames and duplicates into an independent copy', () => {
     open();
+    click('Button');
     let dialog = showProjects();
     click('Rename Untitled design system', dialog);
     fireEvent.change(dialog.getByLabelText('Project name'), { target: { value: 'Alpha' } });
@@ -88,7 +90,7 @@ describe('Studio projects', () => {
     fireEvent.change(screen.getByLabelText('Layer name'), { target: { value: 'Only in copy' } });
     click('Save');
     expect(named('Alpha copy').items[0].name).toBe('Only in copy');
-    expect(named('Alpha').items[0].name).toBe('Primary button');
+    expect(named('Alpha').items[0].name).toBe('Button 1');
   });
 
   it('deletes only after confirmation and leaves other projects alone', () => {

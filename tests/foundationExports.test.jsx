@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
-import Foundations from '../src/pages/Foundations.jsx';
+import Foundations from '../src/views/Foundations.jsx';
 import { ThemeProvider } from '../src/context/ThemeContext.jsx';
 
 const storageKey = 'atria:foundation-resource:typography:modern-sans';

@@ -4,11 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "dev:client": "vite",
+    "dev": "next dev",
+    "dev:client": "next dev",
     "dev:server": "node --watch server/index.js",
-    "build": "vite build",
-    "preview": "vite preview",
+    "build": "next build",
+    "start": "next start",
     "test": "vitest run",
     "validate:contributions": "node scripts/validate-community-contributions.js",
     "test:e2e": "playwright test",
@@ -19,10 +19,11 @@
     "@prisma/client": "^7.10.1",
     "cors": "^2.8.5",
     "express": "^5.3.0",
+    "gsap": "^3.15.1",
+    "next": "16.5.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.18.8",
-    "gsap": "^3.15.1"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

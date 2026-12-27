@@ -12,10 +12,10 @@ flowchart TD
   Main -->|/docs| Docs[src/Docs.jsx]
   Main --> App[src/App.jsx]
   App --> Layout[src/layouts/DashboardLayout.jsx]
-  App --> Foundations[src/pages/Foundations.jsx]
-  App --> Tokens[src/pages/Tokens.jsx]
-  App --> Components[src/pages/Components.jsx]
-  App --> Community[src/pages/Community.jsx]
+  App --> Foundations[src/views/Foundations.jsx]
+  App --> Tokens[src/views/Tokens.jsx]
+  App --> Components[src/views/Components.jsx]
+  App --> Community[src/views/Community.jsx]
   Community --> Data[community JSON + validator]
   CSS[src/index.css] --> All[All pages]
 ```
@@ -47,7 +47,7 @@ This file should stay small. It is an entry point, not a place for business logi
 - Imports layout and Studio page components.
 
 This file is the largest application module because it combines the marketing page with routing. If it
-grows further, extracting `LandingPage` into `src/pages/LandingPage.jsx` would be reasonable.
+grows further, extracting `LandingPage` into `src/views/LandingPage.jsx` would be reasonable.
 
 ### `src/Docs.jsx`
 
@@ -62,7 +62,7 @@ grows further, extracting `LandingPage` into `src/pages/LandingPage.jsx` would b
 - Defines `AtriaMark` and `ExploreFooter`.
 - Renders the matched child route through `<Outlet />`.
 
-### `src/pages/*.jsx`
+### `src/views/*.jsx`
 
 - One component per Studio section.
 - Local interactive workspaces and the community catalogue.
@@ -206,7 +206,7 @@ See [Accessibility](../quality/accessibility.md).
 |---|---|
 | New public section | `LandingPage` in `src/App.jsx` + landing CSS |
 | New route | `src/App.jsx` route table |
-| New Studio section | `src/pages/` + route + `sections` array + CSS |
+| New Studio section | `src/views/` + route + `sections` array + CSS |
 | New documentation page | `docs/` + index links |
 | New shared visual pattern | `src/index.css` with a clear class prefix |
 | New shared component | `src/` with a focused responsibility and usage in at least two places |

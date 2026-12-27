@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, beforeAll } from 'vitest';
-import Components from '../src/pages/Components';
+import Components from '../src/views/Components';
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = () => {};

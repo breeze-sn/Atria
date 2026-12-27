@@ -68,10 +68,10 @@ flowchart TD
 | `AtriaMark` | `src/layouts/DashboardLayout.jsx` | Presentational | `small` | None | Four span elements |
 | `ExploreFooter` | `src/layouts/DashboardLayout.jsx` | Presentational | None | None | Footer markup |
 | `DashboardLayout` | `src/layouts/DashboardLayout.jsx` | Layout | None | None | Header, sidebar, `Outlet`, footer |
-| `Foundations` | `src/pages/Foundations.jsx` | Page function | None | None | Brief sections |
-| `Tokens` | `src/pages/Tokens.jsx` | Page function | None | None | Brief sections |
-| `Components` | `src/pages/Components.jsx` | Page function | None | None | Brief sections |
-| `Community` | `src/pages/Community.jsx` | Page function | None | `activeFilter` | Validated community catalogue |
+| `Foundations` | `src/views/Foundations.jsx` | Page function | None | None | Brief sections |
+| `Tokens` | `src/views/Tokens.jsx` | Page function | None | None | Brief sections |
+| `Components` | `src/views/Components.jsx` | Page function | None | None | Brief sections |
+| `Community` | `src/views/Community.jsx` | Page function | None | `activeFilter` | Validated community catalogue |
 
 Only `AtriaMark` accepts a prop. No component receives data as props from a parent. Community entries
 are imported from validated JSON files; other pages own or import their static data.
@@ -214,7 +214,7 @@ Add markup inside `LandingPage` in `src/App.jsx`, add styles in the landing sect
 
 ### Adding a Studio section
 
-1. Add the page component in `src/pages/`.
+1. Add the page component in `src/views/`.
 2. Add the child route in `src/App.jsx`.
 3. Add the sidebar entry to `sections` in `src/layouts/DashboardLayout.jsx`.
 4. Reuse the `.studio-page` pattern or introduce a shared brief component.

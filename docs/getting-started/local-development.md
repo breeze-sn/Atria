@@ -9,19 +9,19 @@ understanding hot reload, navigating the app, making common changes, running tes
 
 ## 1. Start the dev servers
 
-### Client dev server (Vite)
+### Next.js dev server
 
 ```bash
 npm run dev
 ```
 
-(Or `npm run dev:client`). Vite serves the frontend application with hot module replacement (HMR).
+(Or `npm run dev:client`). Next.js App Router serves the frontend application with fast refresh.
 Changes to JavaScript, JSX, and CSS appear in the browser almost immediately without a full page reload.
 
 To specify a custom port or host:
 
 ```bash
-npm run dev -- --host 0.0.0.0 --port 3000
+npm run dev -- --hostname 0.0.0.0 --port 3001
 ```
 
 ### Backend dev server (Express)
@@ -30,7 +30,7 @@ npm run dev -- --host 0.0.0.0 --port 3000
 npm run dev:server
 ```
 
-Runs `node --watch server/index.js` on port `3000` (or `PORT` from `.env`). The server restarts
+Runs `node --watch server/index.js` on port `4000` (or `PORT` from `.env`). The server restarts
 automatically when files inside `server/` change.
 
 ---
@@ -47,10 +47,9 @@ automatically when files inside `server/` change.
 | Tokens | `/explore/tokens` | Search, filter, add/edit/delete tokens, import tokens from JSON with review modal, CSS export |
 | Components | `/explore/components` | Live component catalogue, modal/tabs keyboard navigation, copyable snippets |
 | Studio | `/studio` | Visual builder canvas, section editing, style controls, local storage state |
-| Backend Health | `http://localhost:3000/api/health` | Express server status response |
+| Backend Health | `http://localhost:4000/api/health` | Express server status response |
 
-> **Note on `/docs`:** The documentation hub is rendered outside the React Router tree in `src/main.jsx`.
-> Navigating directly to it causes a standard full-page load.
+> **Routing note:** Next.js App Router provides the document and catch-all route. The existing React Router client app continues to handle product navigation during this migration.
 
 ---
 
@@ -62,16 +61,17 @@ automatically when files inside `server/` change.
 | Route definitions | `src/App.jsx` |
 | Documentation hub | `src/Docs.jsx` |
 | Explore dashboard shell (header, sidebar) | `src/layouts/DashboardLayout.jsx` |
-| Explore Overview dashboard | `src/pages/Overview.jsx` |
-| Foundations catalogue & resource detail | `src/pages/Foundations.jsx` |
-| Tokens workspace & JSON import review | `src/pages/Tokens.jsx`, `src/data/tokenImport.js` |
-| Component catalogue & previews | `src/pages/Components.jsx` |
-| Studio visual builder & persistence store | `src/pages/Studio.jsx`, `src/pages/studio.css`, `src/data/studioStore.js` |
+| Explore Overview dashboard | `src/views/Overview.jsx` |
+| Foundations catalogue & resource detail | `src/views/Foundations.jsx` |
+| Tokens workspace & JSON import review | `src/views/Tokens.jsx`, `src/data/tokenImport.js` |
+| Component catalogue & previews | `src/views/Components.jsx` |
+| Studio visual builder & persistence store | `src/views/Studio.jsx`, `src/views/studio.css`, `src/data/studioStore.js` |
 | Visual styles & design tokens | `src/index.css` |
 | Backend server & API routes | `server/index.js`, `server/routes/health.js` |
 | Prisma database configuration | `prisma/schema.prisma` |
 | Automated test suite | `tests/App.test.jsx`, `tests/ComponentsKeyboard.test.jsx`, `tests/navigation.test.jsx`, `tests/TokensImport.test.jsx`, `tests/tokenImport.test.js` |
-| Build and dependencies | `vite.config.js`, `package.json`, `.npmrc` |
+| App runtime and dependencies | `src/app/`, `next.config.mjs`, `package.json`, `.npmrc` |
+| Unit-test runner configuration | `vite.config.js` (Vitest configuration only) |
 | Deployment & rewrites | `vercel.json` |
 | Documentation | `docs/` and root `.md` files |
 
@@ -81,13 +81,13 @@ automatically when files inside `server/` change.
 
 ### Add or edit a design foundation
 
-1. Update or add resources in `src/pages/Foundations.jsx`.
+1. Update or add resources in `src/views/Foundations.jsx`.
 2. Test both the catalogue overview (`/explore/foundations`) and resource detail routes (`/explore/foundations/:categoryId/:resourceId`).
 3. Verify that edits persist locally in browser storage and test reset functionality.
 
 ### Work on tokens and token import
 
-1. Tokens are rendered and filtered in `src/pages/Tokens.jsx`.
+1. Tokens are rendered and filtered in `src/views/Tokens.jsx`.
 2. The import and review parsing logic is contained in `src/data/tokenImport.js`.
 3. When updating token parsing or validation, run tests:
    ```bash
@@ -96,7 +96,7 @@ automatically when files inside `server/` change.
 
 ### Add or update component examples
 
-1. Open `src/pages/Components.jsx`.
+1. Open `src/views/Components.jsx`.
 2. Follow accessibility standards: ensure keyboard navigation (arrow keys for tabs, Escape / focus trap for modals).
 3. Verify with the keyboard test suite:
    ```bash
@@ -107,14 +107,14 @@ automatically when files inside `server/` change.
 
 1. Create or update route modules under `server/routes/`.
 2. Mount the router in `server/index.js`.
-3. Test using `curl` or browser against `http://localhost:3000/<path>`.
+3. Test using `curl` or browser against `http://localhost:4000/<path>`.
 4. Update `docs/features/api-reference.md`.
 
 ---
 
 ## 5. Hot reload behaviour
 
-- **Client (Vite):** React Fast Refresh preserves component state. Edits to JSX and CSS inject instantly.
+- **Client (Next.js):** Fast Refresh preserves component state. Edits to JSX and CSS update during development.
 - **Backend (Node):** Started with `node --watch server/index.js`, restarting on file saves in `server/`.
 - If HMR or watch becomes desynchronized, stop the process (`Ctrl+C`) and restart.
 

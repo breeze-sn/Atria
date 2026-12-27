@@ -123,6 +123,7 @@ function FoundationsLibrary(){
  const isDark=previewTheme==='dark';
 
  return <div className="studio-page">
+  <h1 className="sr-only">Foundations</h1>
   <div className="section-index">[ STUDIO / FOUNDATIONS ]</div>
   <div className="studio-page-heading">
    <div><span className="studio-status">DESIGN RESOURCE LIBRARY</span><h2>Foundations</h2></div>
