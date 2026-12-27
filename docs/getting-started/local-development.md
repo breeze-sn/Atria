@@ -107,7 +107,7 @@ automatically when files inside `server/` change.
 
 1. Create or update route modules under `server/routes/`.
 2. Mount the router in `server/index.js`.
-3. Test using `curl` or browser against `http://localhost:3000/<path>`.
+3. Test using `curl` or browser against `http://localhost:4000/<path>`.
 4. Update `docs/features/api-reference.md`.
 
 ---
