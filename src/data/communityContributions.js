@@ -1,11 +1,14 @@
+import quietMorningPalette from '../../community/palettes/quiet-morning.json';
+import quietInterfaceTokens from '../../community/tokens/quiet-interface.json';
+import groundedButton from '../../community/components/grounded-button.json';
 import { validateContributionFiles } from './communityValidation.js';
 
-const contributionModules = import.meta.glob('../../community/{palettes,tokens,components}/*.json', {
-  eager: true,
-  import: 'default',
-});
+const files = [
+  { file: '../../community/palettes/quiet-morning.json', data: quietMorningPalette },
+  { file: '../../community/tokens/quiet-interface.json', data: quietInterfaceTokens },
+  { file: '../../community/components/grounded-button.json', data: groundedButton },
+];
 
-const files = Object.entries(contributionModules).map(([file, data]) => ({ file, data }));
 const validationErrors = validateContributionFiles(files);
 const invalidFiles = new Set(validationErrors.map(({ file }) => file));
 
