@@ -50,7 +50,7 @@ describe('primary navigation journeys', () => {
 
     fireEvent.click(link);
     expect(window.location.pathname).toBe(path);
-    expect(screen.getByRole('heading', { name: heading, exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: heading, exact: true, level: 2 })).toBeInTheDocument();
   });
 
   it('opens Studio from the Explore section navigation', () => {
