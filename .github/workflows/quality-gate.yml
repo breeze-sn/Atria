@@ -15,7 +15,7 @@ concurrency:
 jobs:
   unit-and-build:
     name: Unit regression tests and production build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
 
   browser-regression:
     name: Browser checks — desktop, iPad and mobile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
