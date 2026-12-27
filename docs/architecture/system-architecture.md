@@ -20,7 +20,7 @@ The repository also contains an Express health-check scaffold and Prisma configu
 
 Next.js 16 App Router is the application runtime and Vercel deployment framework. React 19 remains the UI library.
 
-The root document and global stylesheet are defined in `app/layout.jsx`. The optional catch-all route in `app/[[...path]]/page.jsx` dynamically loads `src/App.jsx` with server rendering disabled. This is intentional: the existing application uses browser history, local storage, clipboard access, and other browser APIs.
+The root document and global stylesheet are defined in `src/app/layout.jsx`. The optional catch-all route in `src/app/[[...path]]/page.jsx` dynamically loads `src/App.jsx` with server rendering disabled. This is intentional: the existing application uses browser history, local storage, clipboard access, and other browser APIs.
 
 The existing React Router 7 route tree remains the client-side navigation layer during this migration. It preserves:
 - `/`
