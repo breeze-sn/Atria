@@ -2,201 +2,56 @@
 
 ## 1. Overview
 
-Atria builds to static assets with Vite and deploys to Vercel. There is no server-side runtime, API,
-database, or environment configuration.
-
----
+Atria is built with Next.js 16 App Router and React 19, and deployed to Vercel using its native Next.js integration. The current interface is mounted as a client-rendered React application so existing React Router paths and browser interactions remain stable during the framework migration.
 
 ## 2. Local production build
 
 ```bash
 npm install
 npm run build
+npm run start
 ```
 
-Vite writes the production output to `dist/`:
-
-```text
-dist/
-├── index.html
-└── assets/
-    ├── index-*.css
-    └── index-*.js
-```
-
-The exact hashes change per build.
-
-### Preview the build
-
-```bash
-npm run preview
-```
-
-Vite serves `dist/` locally, typically at `http://localhost:4173/`, with SPA fallback.
-
-### Verified build baseline
-
-During documentation verification:
-
-| Asset | Size | Gzip |
-|---|---|---|
-| HTML | ~0.91 kB | ~0.49 kB |
-| CSS | ~21.84 kB | ~5.09 kB |
-| JS | ~358.98 kB | ~107.08 kB |
-
-4,587 modules were transformed. Treat these numbers as a baseline, not a guarantee.
-
----
+Next.js writes build output to `.next/`. The production server runs locally at `http://localhost:3000`.
 
 ## 3. Vercel configuration
 
-`vercel.json`:
+`vercel.json` selects the `nextjs` framework preset and runs the standard install and build commands:
 
 ```json
 {
-  "framework": "vite",
+  "framework": "nextjs",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "installCommand": "npm install",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
+  "installCommand": "npm install"
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `framework` | Uses Vercel's Vite preset |
-| `buildCommand` | Runs the Vite production build |
-| `outputDirectory` | Serves the generated `dist/` |
-| `installCommand` | Installs dependencies |
-| `rewrites` | Serves `index.html` for all paths so client routes work |
+Vercel detects and deploys the Next.js application. The previous static output directory and SPA rewrite are no longer required.
 
-### Why rewrites are required
+## 4. Routes and direct requests
 
-Atria routes such as `/explore/tokens` and `/docs` are handled in the browser. On a direct request, the
-host must return `index.html`, not a 404. The rewrite rule provides that fallback.
+The App Router catch-all page mounts the existing React application for all public routes. This keeps direct requests and refreshes working for `/docs`, `/explore/*`, and `/studio` while preserving the established client-side route definitions in `src/App.jsx`.
 
----
+## 5. Quality workflow
 
-## 4. Live deployment
+GitHub Actions runs on pushes and pull requests. It installs dependencies, runs Vitest, validates community contribution data, builds the Next.js app, and runs Playwright checks across desktop, tablet, and mobile Chromium projects.
 
-The public deployment is:
+Run the checks locally:
 
-- **Site:** https://atriastudio.vercel.app
-- **Docs:** https://atriastudio.vercel.app/docs
-- **Studio:** https://atriastudio.vercel.app/explore/foundations
-
-During verification, the root, `/explore`, and `/docs` returned HTTP 200 with the SPA shell.
-
-Deployment timing and preview URLs are managed by Vercel and are not documented here as fixed values.
-
----
-
-## 5. Deployment workflow
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor Dev as Developer
-  participant GH as GitHub
-  participant CI as GitHub Actions
-  participant V as Vercel
-  participant CDN as Vercel CDN
-  participant U as User
-
-  Dev->>GH: Push branch / open PR
-  GH->>CI: Trigger workflow
-  CI->>CI: npm install
-  CI->>CI: npm run build
-  CI-->>GH: Report status
-  GH->>V: Vercel Git integration build
-  V->>V: npm run build
-  V->>CDN: Deploy dist/
-  U->>CDN: Request route
-  CDN-->>U: index.html + assets
+```bash
+npm install
+npm test
+npm run validate:contributions
+npm run build
+npm run test:e2e
 ```
 
-### What GitHub Actions does
+## 6. Rollback
 
-- Runs on pushes and pull requests to `main`.
-- Uses Node.js 20.
-- Runs `npm install`.
-- Runs `npm run lint --if-present` (no-op because no lint script exists).
-- Runs `npm run build`.
+The migration is isolated on `migration/nextjs-app-router`. It does not replace `main` or the current production deployment. Review the branch and its CI results before merging or promoting it.
 
-### What GitHub Actions does not do
-
-- It does not deploy.
-- It does not run tests.
-- It does not run a linter.
-- It does not publish artifacts.
-
----
-
-## 6. Environment variables
-
-No environment variables are required or configured.
-
-If that changes:
-
-1. Add them in Vercel's project settings.
-2. Use `VITE_` only for public values.
-3. Never expose secrets to the client.
-4. Document them in
-   [Environment configuration](../getting-started/environment-configuration.md).
-5. Update this document.
-
----
-
-## 7. Rollback and recovery
-
-Vercel retains deployment history. To roll back:
-
-1. Open the Vercel project dashboard.
-2. Select the last known-good deployment.
-3. Promote or redeploy it.
-
-Repository-level recovery:
-
-1. Revert the offending commit on `main`.
-2. Push the revert.
-3. Let Vercel build and deploy the previous state.
-
-Because the app is static, rollback does not require data migrations or server rollback.
-
----
-
-## 8. Release checklist
-
-Before merging a change intended for production:
-
-- [ ] `npm run build` succeeds.
-- [ ] CI is green.
-- [ ] Manual route checks pass.
-- [ ] Direct deep-link loads work in preview.
-- [ ] The change is documented.
-- [ ] No secrets or private links are included.
-- [ ] Screenshots are updated if the public UI changed.
-- [ ] The Vercel configuration is unchanged or intentionally updated.
-
-After deployment:
-
-- [ ] `/` loads.
-- [ ] `/docs` loads.
-- [ ] `/explore/foundations` loads.
-- [ ] A deep refresh on `/explore/tokens` works.
-- [ ] No console errors.
-
----
-
-## 9. Related documents
+## 7. Related documents
 
 - [CI/CD](ci-cd.md)
-- [Troubleshooting](troubleshooting.md)
-- [ADR-0007: Vercel static hosting](../architecture/adr/0007-vercel-spa-rewrites.md)
-- [Routing](../engineering/routing.md)
-- [Performance](../engineering/performance.md)
+- [Testing strategy](../quality/testing-strategy.md)
+- [ADR-0009: Next.js App Router](../architecture/adr/0009-nextjs-app-router.md)
