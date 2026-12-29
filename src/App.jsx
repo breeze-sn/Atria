@@ -32,6 +32,8 @@ import {
   SquaresFour,
   TextAa,
 } from '@phosphor-icons/react'
+import TokenMotionPreview from './components/TokenMotionPreview.jsx'
+import ComponentAnatomy from './components/ComponentAnatomy.jsx'
 
 const foundations = [
   { icon: Palette, name: 'Colour', detail: 'Build expressive, accessible palettes', meta: 'FOUNDATION / 01' },
@@ -46,11 +48,19 @@ const tickerPhrases = ['DESIGN WITH INTENTION', 'BUILD WITH CLARITY', 'DOCUMENT 
 function LandingPage() {
   const [activeTab, setActiveTab] = useState('Button')
   const [copied, setCopied] = useState(false)
+  const [spacing, setSpacing] = useState(16)
+  const spacingTokens = {
+  8: '--atria-space-2',
+  16: '--atria-space-4',
+  24: '--atria-space-5',
+}
+
+const spacingToken = `${spacingTokens[spacing]}: ${spacing}px;`
   useThemePreview()
 
   const copyToken = async () => {
     try {
-      await navigator.clipboard.writeText('--atria-space-4: 16px;')
+      await navigator.clipboard.writeText(spacingToken)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1800)
     } catch { setCopied(false) }
@@ -76,7 +86,11 @@ function LandingPage() {
       <section className="home-hero">
         <div className="home-hero-copy">
           <div className="eyebrow"><span className="live-dot"/> OPEN-SOURCE DESIGN SYSTEM WORKSPACE</div>
-          <h1 aria-label="Make consistency feel effortless">Make your system<br/><em>make sense.</em></h1>
+          <h1 aria-label="Make consistency feel effortless">
+            Make your system
+            <br />
+            <em data-motion="hero-type">make sense.</em>
+          </h1>
           <p>Atria brings foundations, tokens and components into one connected workspace — so teams can make better design decisions and carry them into code.</p>
           <div className="hero-actions">
             <Link className="button button-dark" to="/explore">Explore Library <ArrowRight size={16}/></Link>
@@ -118,8 +132,28 @@ function LandingPage() {
             <div className="home-playground-top"><span>INTERACTIVE PLAYGROUND</span><span>COMPONENT / 0{['Button','Input','Badge'].indexOf(activeTab)+1}</span></div>
             <div className="home-playground-tabs">{['Button','Input','Badge'].map(tab=><button key={tab} className={activeTab===tab?'active':''} onClick={()=>setActiveTab(tab)}>{tab}</button>)}</div>
             <div className="home-playground-stage">
-              {activeTab==='Button'&&<><button className="home-primary-button">Get started <ArrowRight size={15}/></button><button className="home-secondary-button">Learn more</button></>}
-              {activeTab==='Input'&&<label>Email address<input type="email" placeholder="you@example.com"/></label>}
+              {activeTab === 'Button' && (
+                <>
+                  <div className="anatomy-button-examples">
+                    <button type="button" className="home-primary-button">
+                      Get started <ArrowRight size={15} />
+                    </button>
+                    <button type="button" className="home-secondary-button">
+                      Learn more
+                    </button>
+                  </div>
+                  <ComponentAnatomy />
+                </>
+              )}
+              {activeTab === 'Input' && (
+  <label>
+    Email address
+    <input
+      type="email"
+      placeholder="you@example.com"
+    />
+  </label>
+)}
               {activeTab==='Badge'&&<><span className="home-badge">Stable</span><span className="home-badge coral">Draft</span></>}
             </div>
             <div className="home-playground-bottom"><span>DEFAULT STATE</span><span>INTERACTIVE PREVIEW</span></div>
@@ -130,7 +164,22 @@ function LandingPage() {
       <section className="home-token-band">
         <div className="shell home-token-layout"><div><div className="section-index">[ 04 — DESIGN TO DEVELOPMENT ]</div><h2>Decisions that<br/>travel with <em>you.</em></h2></div>
           <div><p>Keep design intent close to the code with clear specifications, reusable tokens and developer-ready exports.</p>
-            <div className="home-code"><code>--atria-space-4: 16px;</code><button onClick={copyToken}><Copy size={14}/>{copied?'COPIED':'COPY TOKEN'}</button></div>
+            <div className="home-code">
+  <code>{spacingToken}</code>
+
+  <button type="button" onClick={copyToken}>
+    <Copy size={14} />
+    {copied ? 'COPIED' : 'COPY TOKEN'}
+  </button>
+</div>
+
+<TokenMotionPreview
+  spacing={spacing}
+  onSpacingChange={value => {
+    setSpacing(value)
+    setCopied(false)
+  }}
+/>
             <Link className="text-link" to="/explore/tokens">Explore design tokens <ArrowUpRight size={15}/></Link>
           </div>
         </div>

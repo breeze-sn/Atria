@@ -2209,3 +2209,237 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   white-space: nowrap;
   border: 0;
 }
+
+/* Atria — editorial typography motion */
+.atria-home-v2 [data-motion="hero-type"] {
+  display: inline-block;
+  transform-origin: left center;
+}
+
+/* Interactive spacing token preview */
+
+.atria-home-v2 .token-motion {
+  margin-block: 24px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: #f4f3ef;
+}
+
+.atria-home-v2 .token-motion-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atria-home-v2 .token-motion-options button {
+  min-width: 60px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #777;
+  background: transparent;
+  color: #f4f3ef;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.atria-home-v2 .token-motion-options button[aria-pressed="true"] {
+  background: #214dcc;
+  border-color: #214dcc;
+  color: #fff;
+}
+
+.atria-home-v2 .token-motion-options button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.atria-home-v2 .token-motion-stage {
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px dashed #777;
+  background: #1c1c1c;
+}
+
+.atria-home-v2 .token-motion-example {
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 20px;
+  background: #214dcc;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.atria-home-v2 .token-motion-marker {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  background: currentColor;
+}
+
+.atria-home-v2 .token-motion-value {
+  font-family: monospace;
+  font-size: 12px;
+  color: #c4c4c4;
+}
+
+@media (max-width: 767px) {
+  .atria-home-v2 .token-motion-stage {
+    min-height: 88px;
+    padding: 12px;
+  }
+
+  .atria-home-v2 .token-motion-example {
+    padding: 12px 16px;
+  }
+}
+
+/* Interactive component anatomy */
+
+.atria-home-v2 .anatomy-button-examples {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+}
+
+.atria-home-v2 .component-anatomy {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--atria-line, #393832);
+}
+
+.atria-home-v2 .anatomy-visual {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 168px;
+}
+
+.atria-home-v2 .anatomy-layer {
+  grid-area: 1 / 1;
+  width: 150px;
+  height: 44px;
+  box-sizing: border-box;
+}
+
+.atria-home-v2 .anatomy-surface {
+  background: var(--atria-blue, #1d4ed8);
+  border: 1px solid var(--atria-blue, #1d4ed8);
+}
+
+.atria-home-v2 .anatomy-spacing {
+  border: 1px dashed transparent;
+}
+
+.atria-home-v2 .anatomy-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding-inline: 16px;
+  color: #edebe4;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.atria-home-v2
+  .component-anatomy[data-expanded="true"]
+  .anatomy-spacing {
+  border-color: #91aaff;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(29 78 216 / 25%) 0,
+    rgb(29 78 216 / 25%) 16px,
+    transparent 16px,
+    transparent calc(100% - 16px),
+    rgb(29 78 216 / 25%) calc(100% - 16px),
+    rgb(29 78 216 / 25%) 100%
+  );
+}
+
+.atria-home-v2 .anatomy-description {
+  width: min(100%, 300px);
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: #edebe4;
+  font-size: 12px;
+}
+
+.atria-home-v2 .anatomy-description li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.atria-home-v2 .anatomy-description span {
+  font: 11px var(--mono);
+  color: #91aaff;
+}
+
+.atria-home-v2 .anatomy-toggle {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #777;
+  background: transparent;
+  color: #edebe4;
+  font: 12px var(--mono);
+  cursor: pointer;
+}
+
+.atria-home-v2 .anatomy-toggle:hover {
+  border-color: #91aaff;
+}
+
+.atria-home-v2 .anatomy-toggle:focus-visible {
+  outline: 2px solid #91aaff;
+  outline-offset: 4px;
+}
+
+/* Static anatomy for small screens and reduced motion */
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .atria-home-v2 .anatomy-visual {
+    min-height: 64px;
+  }
+
+  .atria-home-v2
+    .component-anatomy[data-expanded="true"]
+    .anatomy-visual {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+
+  .atria-home-v2 .anatomy-layer {
+    width: min(150px, 100%);
+  }
+}
+
+/* Maintain readable contrast in the token demonstration */
+
+.atria-home-v2 .home-token-layout .home-code code {
+  color: #edebe4;
+}
+
+.atria-home-v2 .home-token-layout > div:last-child > p {
+  color: #aaa79f;
+}
+
+.atria-home-v2 .home-token-layout .text-link {
+  color: #edebe4;
+}
