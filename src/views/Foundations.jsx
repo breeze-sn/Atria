@@ -1,3 +1,4 @@
+import useFeedback from '../components/useFeedback.jsx';
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Plus, Trash, ArrowCounterClockwise as RotateCounterClockwise } from '@phosphor-icons/react';
@@ -53,10 +54,16 @@ const categories = [
  {id:'spacing',label:'Spacing',description:'Layout rhythm and spacing scales',resources:spaceSets},
  {id:'radius',label:'Radius & shadows',description:'Surface shape and elevation',resources:radiusSets}
 ];
-function CopyButton({value,label='Copy',isDark}) { const [copied,setCopied]=useState(false); return <button style={getButtonStyle(isDark)} onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopied(true);window.setTimeout(()=>setCopied(false),1200)}catch{}}}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':label}</button>; }
-function downloadFile(name,content,type='text/css'){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function CopyButton({value,label='Copy',isDark,feedback}){
+ const id=React.useId();
+ const copied=feedback.key===id;
+ return <button type="button" style={getButtonStyle(isDark)} onClick={()=>feedback.copy(value,id)}>
+  {copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':label}
+ </button>
+}
+
 function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
- return <article style={{
+ return <article className="resource-choice" style={{
    textAlign:'left',
    border:'1px solid '+(selected?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),
    background:isDark?'#1c1c1f':'#fff',
@@ -116,6 +123,7 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
  </article>;
 }
 function FoundationsLibrary(){
+ const feedback=useFeedback();
  const navigate=useNavigate();const [selected,setSelected]=useState({});
  const outlet=useOutletContext();const themeContext=useThemePreview();
  const previewTheme=outlet?.previewTheme??themeContext.previewTheme;
@@ -123,6 +131,7 @@ function FoundationsLibrary(){
  const isDark=previewTheme==='dark';
 
  return <div className="studio-page">
+  {feedback.status}
   <h1 className="sr-only">Foundations</h1>
   <div className="section-index">[ STUDIO / FOUNDATIONS ]</div>
   <div className="studio-page-heading">
@@ -135,7 +144,7 @@ function FoundationsLibrary(){
      {category.resources.map(resource=><ResourceCard key={resource.id} resource={resource} category={category} selected={(selected[category.id]||[]).includes(resource.id)} onSelect={()=>setSelected(old=>({...old,[category.id]:(old[category.id]||[]).includes(resource.id)?old[category.id].filter(id=>id!==resource.id):[...(old[category.id]||[]),resource.id]}))} onClick={()=>navigate('/explore/foundations/'+category.id+'/'+resource.id)} isDark={isDark}/>)}
    </div>
    <div style={{display:'flex',justifyContent:'flex-end',marginTop:10}}>
-     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>{const selectedResources=category.resources.filter(r=>(selected[category.id]||[]).includes(r.id));const cssParts=selectedResources.map(r=>'/* '+r.name+' */\n'+resourceCss(category,loadResourceValues(category,r)));navigator.clipboard.writeText(cssParts.join('\n\n'));}}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
+     <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>{const selectedResources=category.resources.filter(r=>(selected[category.id]||[]).includes(r.id));const cssParts=selectedResources.map(r=>'/* '+r.name+' */\n'+resourceCss(category,loadResourceValues(category,r)));feedback.copy(cssParts.join('\n\n'));}}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
    </div>
   </section>)}
  </div>;
@@ -204,6 +213,7 @@ function resourceCss(category,values){
 }
 
 function ResourceDetail({category,resource}){
+ const feedback=useFeedback();
  const navigate=useNavigate();
  const storageKey=resourceStorageKey(category,resource);
  const outlet=useOutletContext();const themeContext=useThemePreview();
@@ -215,7 +225,15 @@ function ResourceDetail({category,resource}){
  const [invalidDrafts,setInvalidDrafts]=useState({});
  const id=useId();
  const addColourButton=useRef(null);
- const save=next=>{setValues(next);try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{}};
+ const save=next=>{
+  setValues(next);
+  try{
+   localStorage.setItem(storageKey,JSON.stringify(next));
+   feedback.notify('Saved in this browser');
+  }catch{
+   feedback.notify('Changes are temporary. Browser storage is unavailable.',null,true);
+  }
+ };
  const css=useMemo(()=>resourceCss(category,values),[values,category]);
  const json=JSON.stringify(values,null,2);
  const update=(index,field,value)=>save(values.map((v,i)=>i===index?{...v,[field]:value}:v));
@@ -250,13 +268,14 @@ function ResourceDetail({category,resource}){
  }
 
  return <div className="studio-page">
+  {feedback.status}
   <button onClick={()=>navigate('/explore/foundations')} style={{...getButtonStyle(isDark),marginBottom:22}}><ArrowLeft size={14}/> All foundations</button>
   <div className="section-index">[ FOUNDATIONS / {category.label.toUpperCase()} ]</div>
   <div className="studio-page-heading">
    <div><span className="studio-status">CUSTOMISABLE RESOURCE</span><h2>{resource.name}</h2></div>
    <div style={{display:'flex',gap:7,flexWrap:'wrap',alignItems:'center'}}>
-    <CopyButton value={css} label="Copy CSS" isDark={isDark}/>
-    <button style={getButtonStyle(isDark)} onClick={()=>downloadFile(resource.id+'.css',css)}><Download size={14}/> Export CSS</button>
+    <CopyButton feedback={feedback} value={css} label="Copy CSS" isDark={isDark}/>
+    <button style={getButtonStyle(isDark)} onClick={()=>feedback.download(resource.id+'.css',css)}><Download size={14}/> Export CSS</button>
    </div>
   </div>
   <p style={{fontSize:12,color:isDark?'#a1a1aa':'#777',lineHeight:1.6,margin:'8px 0 22px'}}>{resource.description} Changes are saved in this browser and won't alter the original library preset.</p>
@@ -308,7 +327,7 @@ function ResourceDetail({category,resource}){
           <div style={{display:'flex',flexWrap:'wrap',gap:4,justifyContent:'space-between',alignItems:'center',marginTop:8}}>
             <code style={{fontSize:11,color:isDark?'#f4f3ef':'inherit'}}>{v.value.toUpperCase()}</code>
             <div style={{display:'flex',gap:4}}>
-              <CopyButton value={v.value} isDark={isDark}/>
+              <CopyButton feedback={feedback} value={v.value} isDark={isDark}/>
               <button type="button" style={getButtonStyle(isDark)}
                 aria-label={'Remove '+(v.name.trim()||'unnamed colour')+' (colour '+(i+1)+')'}
                 onClick={()=>{
@@ -386,8 +405,8 @@ function ResourceDetail({category,resource}){
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,marginBottom:10}}>
       <div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>DEVELOPER HANDOFF</span><h3 style={{margin:'4px 0',fontSize:16,color:isDark?'#f4f3ef':'inherit'}}>Export your resource</h3></div>
       <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-        <CopyButton value={json} label="Copy JSON" isDark={isDark}/>
-        <button style={getButtonStyle(isDark)} onClick={()=>downloadFile(resource.id+'.json',json,'application/json')}><Download size={14}/> JSON</button>
+        <CopyButton feedback={feedback} value={json} label="Copy JSON" isDark={isDark}/>
+        <button style={getButtonStyle(isDark)} onClick={()=>feedback.download(resource.id+'.json',json,'application/json')}><Download size={14}/> JSON</button>
       </div>
     </div>
     <pre style={{whiteSpace:'pre',overflowX:'auto',padding:15,background:isDark?'#141416':'#242420',color:'#e9e7e1',border:'1px solid '+(isDark?'#27272a':'#333'),fontSize:10,lineHeight:1.8}}>{css}</pre>

@@ -1,3 +1,4 @@
+import useFeedback from '../components/useFeedback.jsx';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {Copy,Check,ArrowUpRight,X,CaretDown} from '@phosphor-icons/react';
@@ -18,9 +19,16 @@ const library=[
 
 const getBtn=(dark)=>({display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',borderWidth:1,borderStyle:'solid',borderColor:dark?'#38383e':'var(--line)',background:dark?'#27272a':'#fff',color:dark?'#f4f3ef':'var(--ink)',fontSize:10,cursor:'pointer'});
 
-function CopyButton({value,label,isDark}){const [copied,setCopied]=useState(false);return <button style={getBtn(isDark)} onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopied(true);setTimeout(()=>setCopied(false),1300)}catch{}}}>{copied?<Check size={13}/>:<Copy size={13}/>} {copied?'Copied':label||'Copy code'}</button>}
+function CopyButton({value,label='Copy code',isDark,feedback}){
+ const id=React.useId();
+ const copied=feedback.key===id;
+ return <button type="button" style={getBtn(isDark)} onClick={()=>feedback.copy(value,id)}>
+  {copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':label}
+ </button>
+}
 
 export default function Components(){
+ const feedback=useFeedback();
  const [active,setActive]=useState('button');const [variant,setVariant]=useState('Primary');const [tab,setTab]=useState('React');const [buttonText,setButtonText]=useState('Get started');const [inputValue,setInputValue]=useState('hello@example.com');const [dialogOpen,setDialogOpen]=useState(false);const [selectedTab,setSelectedTab]=useState('Overview');const [selectedOption,setSelectedOption]=useState('Design');const [checked,setChecked]=useState(false);const [selected,setSelected]=useState([]);const [query,setQuery]=useState('');const [category,setCategory]=useState('All');
  let outlet=null;try{outlet=useOutletContext()}catch{outlet=null}
  const themeContext=useThemePreview();const previewTheme=outlet?.previewTheme??themeContext?.previewTheme??'light';
@@ -60,13 +68,14 @@ export default function Components(){
  const bTheme=badgeStyle[variant]||badgeStyle.Neutral;
 
  return <div className="studio-page">
+  {feedback.status}
   <h1 className="sr-only">Components</h1>
   <div className="section-index">[ STUDIO / COMPONENT LIBRARY ]</div>
   <div className="studio-page-heading"><div><span className="studio-status">OPEN COMPONENTS / COPY INTO YOUR PRODUCT</span><h2>Components</h2></div><span className="studio-page-count">{library.length.toString().padStart(2,'0')} COMPONENTS</span></div>
   <section style={{marginTop:22}}>
    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:12}}>
     <div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>BROWSE THE LIBRARY</span><p style={{fontSize:11,color:isDark?'#a1a1aa':'#777',margin:'5px 0 0'}}>Select several components to copy their CSS together, or open one to inspect its implementation.</p></div>
-    <button onClick={()=>navigator.clipboard.writeText(library.filter(x=>selected.includes(x.id)).map(x=>'/* '+x.name+' */\n'+x.css).join('\n\n'))} disabled={!selected.length} style={{...getBtn(isDark),background:selected.length?(isDark?'#f4f3ef':'#242420'):(isDark?'#27272a':'#f3f2ef'),color:selected.length?(isDark?'#171717':'#fff'):(isDark?'#71717a':'#999'),borderColor:selected.length?(isDark?'#f4f3ef':'#242420'):(isDark?'#38383e':'var(--line)'),opacity:selected.length?1:.65}}> <Copy size={13}/> Copy CSS ({selected.length})</button>
+    <button onClick={()=>feedback.copy(library.filter(x=>selected.includes(x.id)).map(x=>'/* '+x.name+' */\n'+x.css).join('\n\n'))} disabled={!selected.length} style={{...getBtn(isDark),background:selected.length?(isDark?'#f4f3ef':'#242420'):(isDark?'#27272a':'#f3f2ef'),color:selected.length?(isDark?'#171717':'#fff'):(isDark?'#71717a':'#999'),borderColor:selected.length?(isDark?'#f4f3ef':'#242420'):(isDark?'#38383e':'var(--line)'),opacity:selected.length?1:.65}}> <Copy size={13}/> Copy CSS ({selected.length})</button>
    </div>
    <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginBottom:12}}>
     <input type="search" aria-label="Search components" placeholder="Search by name or description" value={query} onChange={e=>setQuery(e.target.value)} style={{...getBtn(isDark),flex:'1 1 220px',minWidth:0,padding:'9px 11px',fontSize:11}}/>
@@ -77,25 +86,25 @@ export default function Components(){
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10}}>
     {filtered.map(c=>{
       const i=library.indexOf(c);
-      return <article key={c.id} style={{minWidth:0,border:'1px solid '+(selected.includes(c.id)?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),background:isDark?'#1c1c1f':'#fff',color:isDark?'#f4f3ef':'inherit',padding:13,transition:'background 0.2s ease, border-color 0.2s ease'}}>
+      return <article className="resource-choice" key={c.id} style={{minWidth:0,border:'1px solid '+(selected.includes(c.id)?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),background:isDark?'#1c1c1f':'#fff',color:isDark?'#f4f3ef':'inherit',padding:13,transition:'background 0.2s ease, border-color 0.2s ease'}}>
        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>{c.category.toUpperCase()} / {String(i+1).padStart(2,'0')}</span><input aria-label={'Select '+c.name} type="checkbox" checked={selected.includes(c.id)} onChange={e=>setSelected(old=>e.target.checked?[...old,c.id]:old.filter(id=>id!==c.id))} style={{accentColor:isDark?'#f4f3ef':'#242420',width:15,height:15}}/></div>
        <div style={{height:82,display:'grid',placeItems:'center',background:isDark?'#141416':'#f3f2ee',border:'1px solid '+(isDark?'#27272a':'var(--line)'),marginBottom:12}}>
         {c.id==='button'?<span style={{padding:'9px 14px',background:isDark?'#f4f3ef':'#242420',color:isDark?'#171717':'#fff',fontSize:11,borderRadius:5}}>Get started</span>:c.id==='input'?<span style={{padding:9,border:'1px solid '+(isDark?'#38383e':'#ccc'),background:isDark?'#242428':'#fff',fontSize:10,color:isDark?'#a1a1aa':'#888',width:'75%'}}>you@example.com</span>:c.id==='badge'?<span style={{padding:'6px 10px',border:'1px solid '+(isDark?'#166534':'#cbdcc4'),borderRadius:20,background:isDark?'#052e16':'#edf4ea',color:isDark?'#4ade80':'#45633b',fontSize:10}}>● Published</span>:c.id==='card'?<span style={{padding:12,border:'1px solid '+(isDark?'#38383e':'#ddd'),background:isDark?'#242428':'#fff',color:isDark?'#f4f3ef':'inherit',fontSize:11}}>Content card</span>:<span style={{fontSize:23,color:isDark?'#a1a1aa':'#555'}}>Aa</span>}
        </div>
        <strong style={{display:'block',fontSize:13,color:isDark?'#f4f3ef':'inherit'}}>{c.name}</strong><p style={{fontSize:10,color:isDark?'#a1a1aa':'#777',lineHeight:1.5,minHeight:30,margin:'5px 0 12px'}}>{c.description}</p>
-       <button onClick={()=>{setActive(c.id);setVariant(c.variants[0]);document.getElementById('component-inspector')?.scrollIntoView({behavior:'smooth',block:'start'})}} style={{...getBtn(isDark),width:'100%',justifyContent:'center'}}>Open component <ArrowUpRight size={12}/></button>
+       <button onClick={()=>{setActive(c.id);setVariant(c.variants[0]);document.getElementById('component-inspector')?.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})}} style={{...getBtn(isDark),width:'100%',justifyContent:'center'}}>Open component <ArrowUpRight size={12}/></button>
       </article>;
     })}
    </div>
   </section>
   <div id="component-inspector" className="component-inspector-grid">
    <aside style={{border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),background:isDark?'#18181b':'#fafaf8',padding:9,alignSelf:'start'}}>
-    {library.map((c,i)=><button key={c.id} onClick={()=>{setActive(c.id);setVariant(c.variants[0])}} style={{display:'block',width:'100%',textAlign:'left',padding:'11px 9px',marginBottom:3,border:'1px solid '+(active===c.id?(isDark?'#52525b':'#242420'):'transparent'),background:active===c.id?(isDark?'#27272a':'#eeede9'):'transparent',color:isDark?'#f4f3ef':'var(--ink)',cursor:'pointer'}}>
+    {library.map((c,i)=><button aria-pressed={active===c.id} key={c.id} onClick={()=>{setActive(c.id);setVariant(c.variants[0])}} style={{display:'block',width:'100%',textAlign:'left',padding:'11px 9px',marginBottom:3,border:'1px solid '+(active===c.id?(isDark?'#52525b':'#242420'):'transparent'),background:active===c.id?(isDark?'#27272a':'#eeede9'):'transparent',color:isDark?'#f4f3ef':'var(--ink)',cursor:'pointer'}}>
       <small style={{display:'block',fontSize:8,color:isDark?'#71717a':'#999'}}>{c.category.toUpperCase()} / {String(i+1).padStart(2,'0')}</small>
       <strong style={{fontSize:11,color:isDark?'#f4f3ef':'inherit'}}>{c.name}</strong>
     </button>)}
    </aside>
-   <main style={{minWidth:0}}>
+   <div className="component-inspector-content" style={{minWidth:0}}>
     <section style={{border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),background:isDark?'#18181b':'#fff',padding:16}}>
      <div className="placeholder-panel-heading">
       <div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>{item.category.toUpperCase()} / LIVE PREVIEW</span><h3 style={{color:isDark?'#f4f3ef':'inherit'}}>{item.name}</h3></div>
@@ -120,12 +129,12 @@ export default function Components(){
      <label style={{display:'grid',gap:5,maxWidth:220,fontSize:9,marginTop:12,color:isDark?'#a1a1aa':'inherit'}}>PREVIEW STATE<select value={variant} onChange={e=>setVariant(e.target.value)} style={getBtn(isDark)}>{item.variants.map(v=><option key={v} style={{background:isDark?'#27272a':'#fff',color:isDark?'#f4f3ef':'inherit'}}>{v}</option>)}</select></label>
     </section>
     <section id="component-code" style={{marginTop:16,border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),background:isDark?'#18181b':'#fff',padding:15}}>
-     <div className="placeholder-panel-heading"><div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>IMPLEMENTATION / READY TO USE</span><h3 style={{color:isDark?'#f4f3ef':'inherit'}}>Copy the component</h3></div><CopyButton value={tab==='React'?item.code:item.css} isDark={isDark}/></div>
-     <div style={{display:'flex',gap:5,marginBottom:10}}>{['React','CSS'].map(t=><button key={t} onClick={()=>setTab(t)} style={{...getBtn(isDark),background:tab===t?(isDark?'#f4f3ef':'#242420'):(isDark?'#27272a':'#fff'),color:tab===t?(isDark?'#171717':'#fff'):(isDark?'#a1a1aa':'var(--ink)')}}>{t}</button>)}</div>
+     <div className="placeholder-panel-heading"><div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>IMPLEMENTATION / READY TO USE</span><h3 style={{color:isDark?'#f4f3ef':'inherit'}}>Copy the component</h3></div><CopyButton feedback={feedback} value={tab==='React'?item.code:item.css} isDark={isDark}/></div>
+     <div style={{display:'flex',gap:5,marginBottom:10}}>{['React','CSS'].map(t=><button aria-pressed={tab===t} key={t} onClick={()=>setTab(t)} style={{...getBtn(isDark),background:tab===t?(isDark?'#f4f3ef':'#242420'):(isDark?'#27272a':'#fff'),color:tab===t?(isDark?'#171717':'#fff'):(isDark?'#a1a1aa':'var(--ink)')}}>{t}</button>)}</div>
      <pre style={{whiteSpace:'pre',overflowX:'auto',padding:14,background:isDark?'#141416':'#242420',color:'#e9e7e1',border:'1px solid '+(isDark?'#27272a':'#333'),fontSize:10,lineHeight:1.8}}>{tab==='React'?item.code:item.css}</pre>
      <p style={{fontSize:9,color:isDark?'#71717a':'#888',lineHeight:1.6,marginBottom:0}}>Copy the React component and its CSS into your project. No Atria package or dependency required.</p>
     </section>
-   </main>
+   </div>
   </div>
  </div>;
 }

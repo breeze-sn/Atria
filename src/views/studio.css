@@ -10,8 +10,8 @@
 .builder-label button:hover{background:#242429!important;border-color:#4f6ef7!important}
 .builder-add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .builder-add-item{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border:1px solid #2b2b30!important;border-radius:6px!important;background:#1c1c20!important;text-align:center;cursor:grab;transition:border-color .15s ease,background .15s ease,transform .15s ease}
-.builder-add-item:hover{background:#242429!important;border-color:#4f6ef7!important;transform:translateY(-1px)}
-.builder-add-item:active{cursor:grabbing;transform:translateY(0)}
+.builder-add-item:hover{background:#242429!important;border-color:#4f6ef7!important}
+.builder-add-item:active{cursor:grabbing}
 .builder-add-icon{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#26262c;color:#93c5fd;transition:background .15s ease,color .15s ease}
 .builder-add-item:hover .builder-add-icon{background:#1d4ed8;color:#ffffff}
 .builder-add-item b{font-size:11px;font-weight:600;color:#e4e4e7}
@@ -403,12 +403,12 @@
 .builder-canvas-color-pick i{width:18px;height:18px;border-radius:999px;border:1px solid rgba(255,255,255,0.2)}
 .builder-canvas-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:190px;padding:10px;background:#18181b;border:1px solid #2b2b30;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,0.7);display:grid;gap:8px}
 .builder-canvas-swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.builder-canvas-swatches button{height:24px;border-radius:6px;border:1px solid rgba(255,255,255,0.18);cursor:pointer;transition:transform .12s ease}
-.builder-canvas-swatches button:hover{transform:scale(1.08)}
+.builder-canvas-swatches button{height:24px;border-radius:6px;border:1px solid rgba(255,255,255,0.18);cursor:pointer;transition:border-color .12s ease}
+.builder-canvas-swatches button:hover{border-color:currentColor}
 .builder-canvas-swatches button.active{outline:2px solid #4f6ef7;outline-offset:1px}
 .builder-canvas-popover input{width:100%;padding:6px 8px;border:1px solid #2b2b30;border-radius:6px;background:#121215;color:#e4e4e7;font:500 11px 'DM Mono',monospace}
 .builder-canvas-mode-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #2b2b30!important;border-radius:999px!important;background:#18181b!important;color:#e4e4e7!important;font:600 11px Manrope,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.45);transition:border-color .15s ease,background .15s ease,transform .15s ease}
-.builder-canvas-mode-btn:hover{background:#27272a!important;border-color:#4f6ef7!important;transform:translateY(-1px)}
+.builder-canvas-mode-btn:hover{background:#27272a!important;border-color:#4f6ef7!important}
 .atria-builder .builder-artboard{background:#1f1f24!important;border:2px solid #ffffff!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(255,255,255,0.2),0 20px 60px rgba(0,0,0,0.75)!important;padding:clamp(20px,3vw,36px)}
 .atria-builder :is(.builder-artboard-head,.builder-artboard-foot,.builder-label,.builder-inspector-head,.builder-inspector-content label){color:#EDEBE4!important}
 .atria-builder :is(.builder-token b,.builder-palette b){color:#EDEBE4!important}

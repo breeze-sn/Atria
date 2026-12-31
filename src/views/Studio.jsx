@@ -1,3 +1,4 @@
+import useFeedback from '../components/useFeedback.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Bell, Cards, Check, CheckSquare, Code, Copy, CursorClick, Download, FloppyDisk, FolderOpen, Image, Moon, Palette, Plus, Rows, SidebarSimple, SquaresFour, Stack, Sun, Tag, Textbox, ToggleRight, Trash, UserCircle, X } from '@phosphor-icons/react';
@@ -99,8 +100,9 @@ export default function Studio() {
  const [storageError,setStorageError]=useState('');
  const [format,setFormat]=useState('React');
  const [exportOpen,setExportOpen]=useState(false);
- const [copied,setCopied]=useState(false);
- const [saved,setSaved]=useState(false);
+ const feedback=useFeedback();
+ const saved=feedback.key==='save';
+ const copied=feedback.key==='copy';
  const [mobileView,setMobileView]=useState('canvas');
  const inspectorToggle=useRef(null);
  const exportDialog=useRef(null);
@@ -111,6 +113,8 @@ export default function Studio() {
  const [canvasMode,setCanvasMode]=useState('dark');
  const [canvasBg,setCanvasBg]=useState('');
  const [canvasBgImage,setCanvasBgImage]=useState('');
+ const pickerTrigger=useRef(null);
+ const closePicker=()=>{setBgPickerOpen(false);pickerTrigger.current?.focus()};
  const [bgPickerOpen,setBgPickerOpen]=useState(false);
  const bgImageInputRef=useRef(null);
  useEffect(()=>{
@@ -120,7 +124,7 @@ export default function Studio() {
   const buttons=()=>[...dialog.querySelectorAll('button')];
   buttons()[0]?.focus();
   const onKeyDown=event=>{
-   if(event.key==='Escape'){event.preventDefault();setExportOpen(false);}
+   if(event.key==='Escape'){event.preventDefault();feedback.notify(null);setExportOpen(false);}
    if(event.key!=='Tab')return;
    const controls=buttons(),first=controls[0],last=controls.at(-1);
    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
@@ -149,7 +153,7 @@ export default function Studio() {
  const commit=change=>{try{const next=updateWorkspace(workspace,change);setWorkspace(next);setStorageError('');return next;}catch{setStorageError('Could not save. Browser storage may be full or blocked.');return null;}};
  const withOpenProject=current=>putProject(current,{id:workspace.activeId,name:name.trim()||DEFAULT_NAME,items,tokens});
  const show=next=>{const project=next.projects.find(p=>p.id===next.activeId);setItems(project.items);setTokens(project.tokens);setName(project.name);setSelectedId(project.items[0]?.id||'');};
- const save=()=>{if(!commit(withOpenProject))return;setSaved(true);window.setTimeout(()=>setSaved(false),1400);};
+ const save=()=>{feedback.notify(commit(withOpenProject)?'Saved in this browser':null,'save')};
  const switchTo=change=>{const next=commit(current=>change(withOpenProject(current)));if(!next)return;show(next);setProjectsOpen(false);setMobileView('canvas');};
  const createProject=()=>switchTo(current=>{const project={...blankProject(),name:uniqueName(current.projects,DEFAULT_NAME)};return openProject(addProject(current,project),project.id);});
  const rename=(id,value)=>{const next=commit(current=>renameProject(id===workspace.activeId?withOpenProject(current):current,id,value));if(next&&id===workspace.activeId)setName(next.projects.find(p=>p.id===id).name);};
@@ -162,8 +166,8 @@ export default function Studio() {
   if(format==='HTML')return items.map(x=>'<div class="atria-'+x.type.toLowerCase().replaceAll(' ','-')+'">'+x.text+'</div>').join('\n');
   return buildReactExport(items);
  },[format,name,tokens,items]);
- const copy=async()=>{try{await navigator.clipboard.writeText(output);setCopied(true);window.setTimeout(()=>setCopied(false),1200);}catch{}};
- const download=()=>{const ext=format==='Tokens'?'json':format==='React'?'jsx':format==='HTML'?'html':'css';const url=URL.createObjectURL(new Blob([output],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download='atria-design-system.'+ext;a.click();URL.revokeObjectURL(url);};
+ const copy=()=>feedback.copy(output,'copy');
+ const download=()=>{const ext=format==='Tokens'?'json':format==='React'?'jsx':format==='HTML'?'html':'css';feedback.download('atria-design-system.'+ext,output,'text/plain');};
  const onDrop=e=>{
   e.preventDefault();
   const type=e.dataTransfer.getData('atria-component');
@@ -213,7 +217,7 @@ export default function Studio() {
      <Link to="/explore" className="builder-explore">Explore library</Link>
      <button onClick={()=>setProjectsOpen(true)} aria-haspopup="dialog"><FolderOpen size={14}/> Projects</button>
      <button onClick={save}>{saved?<Check size={14}/>:<FloppyDisk size={14}/>} {saved?'Saved':'Save'}</button>
-     <button className="dark" onClick={()=>setExportOpen(true)}><Code size={14}/> Export</button>
+     <button className="dark" onClick={()=>{feedback.notify(null);setExportOpen(true)}}><Code size={14}/> Export</button>
    </div>
   </header>
   <nav className="builder-mobile-nav" aria-label="Studio panels">
@@ -236,11 +240,11 @@ export default function Studio() {
     <div className="builder-canvas-scroll" onDragOver={e=>e.preventDefault()} onDrop={onDrop}>
      <div className="builder-canvas-floating">
       <input ref={bgImageInputRef} type="file" accept="image/*" hidden onChange={e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>setCanvasBgImage(String(ev.target?.result||''));reader.readAsDataURL(file);e.target.value='';}}/>
-      <div className="builder-canvas-bg-wrap">
-       <button type="button" className="builder-canvas-color-pick" onClick={()=>setBgPickerOpen(o=>!o)} title="Screen background color" aria-label="Screen background color"><i style={{background:canvasBg||(canvasMode==='dark'?'#1f1f24':'#ffffff')}}/></button>
+      <div className="builder-canvas-bg-wrap" onKeyDown={e=>{if(bgPickerOpen&&e.key==="Escape"){e.stopPropagation();closePicker()}}}>
+       <button type="button" className="builder-canvas-color-pick" ref={pickerTrigger} aria-expanded={bgPickerOpen} aria-haspopup="dialog" onClick={()=>setBgPickerOpen(o=>!o)} title="Screen background color" aria-label="Screen background color"><i style={{background:canvasBg||(canvasMode==='dark'?'#1f1f24':'#ffffff')}}/></button>
        {bgPickerOpen&&<div className="builder-canvas-popover" role="dialog" aria-label="Screen background">
-        <div className="builder-canvas-swatches">{['#1f1f24','#ffffff','#0f172a','#1e293b','#312e81','#064e3b','#4c0519','#f4f4f5'].map(c=><button type="button" key={c} className={(canvasBg===c)?'active':''} style={{background:c}} onClick={()=>{setCanvasBg(c);setBgPickerOpen(false);}} aria-label={'Set background '+c}/>)}</div>
-        <input value={canvasBg||(canvasMode==='dark'?'#1f1f24':'#ffffff')} placeholder="#hex or color" onChange={e=>setCanvasBg(e.target.value)}/>
+        <div className="builder-canvas-swatches">{['#1f1f24','#ffffff','#0f172a','#1e293b','#312e81','#064e3b','#4c0519','#f4f4f5'].map(c=><button type="button" key={c} aria-pressed={(canvasBg||(canvasMode==='dark'?'#1f1f24':'#ffffff'))===c} className={(canvasBg===c)?'active':''} style={{background:c}} onClick={()=>{setCanvasBg(c);closePicker();}} aria-label={'Set background '+c}/>)}</div>
+        <input aria-label="Canvas background colour" value={canvasBg||(canvasMode==='dark'?'#1f1f24':'#ffffff')} placeholder="#hex or color" onChange={e=>setCanvasBg(e.target.value)}/>
        </div>}
       </div>
       <button type="button" className="builder-canvas-mode-btn" onClick={()=>bgImageInputRef.current?.click()} title="Upload screen background image"><Image size={14}/><span>Bg image</span></button>
@@ -264,7 +268,7 @@ export default function Studio() {
       const q=val.trim().toLowerCase();
       const matches=activeColorField===key?colorSuggestions.filter(c=>!q||c.name.toLowerCase().includes(q)||c.hex.toLowerCase().includes(q)).slice(0,6):[];
       const idx=Math.min(colorHighlight,Math.max(0,matches.length-1));
-      return <div className="builder-color-field" key={key}><label>{label}<span><input type="color" value={/^#[0-9a-f]{6}$/i.test(val)?val:'#000000'} onChange={e=>patch({[key]:e.target.value})}/><input value={val} placeholder="Color name or #hex" onFocus={()=>{setActiveColorField(key);setColorHighlight(0);}} onBlur={()=>setTimeout(()=>setActiveColorField(f=>f===key?'':f),150)} onChange={e=>{patch({[key]:e.target.value});setColorHighlight(0);}} onKeyDown={e=>{if(!matches.length)return;if(e.key==='ArrowDown'){e.preventDefault();setColorHighlight(i=>(i+1)%matches.length);}else if(e.key==='ArrowUp'){e.preventDefault();setColorHighlight(i=>(i-1+matches.length)%matches.length);}else if(e.key==='Enter'){e.preventDefault();patch({[key]:matches[idx].hex});setActiveColorField('');}else if(e.key==='Escape'){setActiveColorField('');}}}/></span></label>{matches.length>0&&<div className="builder-color-suggestions" role="listbox" aria-label={label+' color suggestions'}>{matches.map((c,i)=><button type="button" className={i===idx?'active':''} key={c.name} onMouseEnter={()=>setColorHighlight(i)} onMouseDown={e=>{e.preventDefault();patch({[key]:c.hex});setActiveColorField('');}}><i style={{background:c.hex}}/><b>{c.name}</b><span>{c.hex}</span></button>)}</div>}</div>;
+      return <div className="builder-color-field" key={key}><label>{label}<span><input type="color" value={/^#[0-9a-f]{6}$/i.test(val)?val:'#000000'} onChange={e=>patch({[key]:e.target.value})}/><input value={val} role="combobox" aria-label={label+' color name or hex'} aria-expanded={matches.length>0} aria-autocomplete="list" aria-controls={matches.length?'colors-'+key:undefined} aria-activedescendant={matches.length?'color-'+key+'-'+idx:undefined} placeholder="Color name or #hex" onFocus={()=>{setActiveColorField(key);setColorHighlight(0);}} onBlur={()=>setTimeout(()=>setActiveColorField(f=>f===key?'':f),150)} onChange={e=>{patch({[key]:e.target.value});setColorHighlight(0);}} onKeyDown={e=>{if(!matches.length)return;if(e.key==='ArrowDown'){e.preventDefault();setColorHighlight(i=>(i+1)%matches.length);}else if(e.key==='ArrowUp'){e.preventDefault();setColorHighlight(i=>(i-1+matches.length)%matches.length);}else if(e.key==='Enter'){e.preventDefault();patch({[key]:matches[idx].hex});setActiveColorField('');}else if(e.key==='Escape'){setActiveColorField('');}}}/></span></label>{matches.length>0&&<div className="builder-color-suggestions" id={'colors-'+key} role="listbox" aria-label={label+' color suggestions'}>{matches.map((c,i)=><button type="button" role="option" tabIndex={-1} id={'color-'+key+'-'+i} aria-selected={i===idx} className={i===idx?'active':''} key={c.name} onMouseEnter={()=>setColorHighlight(i)} onMouseDown={e=>e.preventDefault()} onClick={()=>{patch({[key]:c.hex});setActiveColorField('');}}><i style={{background:c.hex}}/><b>{c.name}</b><span>{c.hex}</span></button>)}</div>}</div>;
      })}
       {[['Radius','radius',0,40],['Padding','padding',4,32],['Font size','size',10,24]].map(([label,key,min,max])=><label className="builder-range" key={key}>{label}<b>{selected[key]}px</b><input type="range" min={min} max={max} value={selected[key]} onChange={e=>patch({[key]:Number(e.target.value)})}/></label>)}
      </section><button className="builder-remove" onClick={()=>remove(selected.id)}><Trash size={14}/> Remove component</button>
@@ -272,6 +276,7 @@ export default function Studio() {
    </aside>
   </div>
   {projectsOpen&&<StudioProjects workspace={workspace} error={storageError} onCreate={createProject} onOpen={id=>switchTo(current=>openProject(current,id))} onRename={rename} onDuplicate={duplicate} onDelete={destroy} onClose={()=>setProjectsOpen(false)}/>}
-  {exportOpen&&<div className="builder-modal-bg" onClick={()=>setExportOpen(false)}><section className="builder-modal" role="dialog" aria-modal="true" aria-labelledby="builder-export-title" ref={exportDialog} onClick={e=>e.stopPropagation()}><header><div><small>DEVELOPER HANDOFF</small><h2 id="builder-export-title">Export your system</h2></div><button onClick={()=>setExportOpen(false)} aria-label="Close export"><X size={17}/></button></header><nav>{['React','CSS','HTML','Tokens'].map(x=><button className={format===x?'active':''} key={x} onClick={()=>setFormat(x)}>{x}</button>)}</nav><pre>{output}</pre><footer><button onClick={copy}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':'Copy code'}</button><button onClick={download}><Download size={14}/> Download</button></footer></section></div>}
+  {!exportOpen&&feedback.status}
+  {exportOpen&&<div className="builder-modal-bg" onClick={()=>{feedback.notify(null);setExportOpen(false)}}><section className="builder-modal" role="dialog" aria-modal="true" aria-labelledby="builder-export-title" ref={exportDialog} onClick={e=>e.stopPropagation()}><header><div><small>DEVELOPER HANDOFF</small><h2 id="builder-export-title">Export your system</h2></div><button onClick={()=>{feedback.notify(null);setExportOpen(false)}} aria-label="Close export"><X size={17}/></button></header><nav>{['React','CSS','HTML','Tokens'].map(x=><button aria-pressed={format===x} className={format===x?'active':''} key={x} onClick={()=>{feedback.notify(null);setFormat(x)}}>{x}</button>)}</nav>{feedback.status}<pre>{output}</pre><footer><button onClick={copy}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':'Copy code'}</button><button onClick={download}><Download size={14}/> Download</button></footer></section></div>}
  </div>;
 }
