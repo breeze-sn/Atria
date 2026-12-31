@@ -38,7 +38,7 @@ h1 em, h2 em { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.
 .hero-actions { display: flex; align-items: center; gap: 24px; margin-top: 32px; }
 .button { display: inline-flex; align-items: center; gap: 20px; padding: 15px 18px; font-size: 11px; font-weight: 700; border-radius: 3px; }
 .button-dark { color: white; background: var(--ink); transition: .2s; }
-.button-dark:hover { background: #44433f; transform: translateY(-2px); }
+.button-dark:hover { background: #44433f; }
 .text-link { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; }
 .hero-footnote { margin-top: 72px; display: flex; gap: 18px; color: #9b9992; font-size: 8px; }
 .hero-footnote .mono { color: #494842; }
@@ -85,7 +85,7 @@ h2 { font-size: clamp(38px, 5vw, 57px); line-height: 1.05; letter-spacing: -.07e
 .section-heading > p { max-width: 280px; margin-bottom: 4px; }
 .foundation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .foundation-card { background: #f8f8f6; border: 1px solid #e1dfd9; min-height: 222px; padding: 17px; position: relative; transition: transform .2s, box-shadow .2s; }
-.foundation-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px #24211a0b; }
+.foundation-card:hover { box-shadow: 0 12px 28px #24211a0b; }
 .card-meta { display: flex; justify-content: space-between; color: #aaa79f; font-size: 7px; }
 .foundation-icon { margin-top: 30px; color: #5c5a54; }
 .foundation-card h3 { font-size: 17px; letter-spacing: -.04em; margin: 12px 0 5px; }
@@ -550,7 +550,7 @@ h1 em, h2 em { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.
 .hero-actions { display: flex; align-items: center; gap: 24px; margin-top: 32px; }
 .button { display: inline-flex; align-items: center; gap: 20px; padding: 15px 18px; font-size: 11px; font-weight: 700; border-radius: 3px; }
 .button-dark { color: white; background: var(--ink); transition: .2s; }
-.button-dark:hover { background: #44433f; transform: translateY(-2px); }
+.button-dark:hover { background: #44433f; }
 .text-link { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; }
 .hero-footnote { margin-top: 72px; display: flex; gap: 18px; color: #9b9992; font-size: 8px; }
 .hero-footnote .mono { color: #494842; }
@@ -601,7 +601,7 @@ h2 { font-size: clamp(38px, 5vw, 57px); line-height: 1.05; letter-spacing: -.07e
 .section-heading > p { max-width: 280px; margin-bottom: 4px; }
 .foundation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .foundation-card { background: #f8f8f6; border: 1px solid #e1dfd9; min-height: 222px; padding: 17px; position: relative; transition: transform .2s, box-shadow .2s; }
-.foundation-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px #24211a0b; }
+.foundation-card:hover { box-shadow: 0 12px 28px #24211a0b; }
 .card-meta { display: flex; justify-content: space-between; color: #aaa79f; font-size: 7px; }
 .foundation-icon { margin-top: 30px; color: #5c5a54; }
 .foundation-card h3 { font-size: 17px; letter-spacing: -.04em; margin: 12px 0 5px; }
@@ -926,7 +926,7 @@ h2 { font-size: clamp(38px, 5vw, 57px); line-height: 1.05; letter-spacing: -.07e
     margin:0 !important;
     white-space:nowrap;
   }
-  #component-inspector > main { min-width:0; }
+  #component-inspector > .component-inspector-content { min-width:0; }
 }
 @media (max-width: 520px) {
   .studio-page [data-theme] > div[style*="grid-template-columns: minmax(0,1fr) 70px 70px"] {
@@ -2442,4 +2442,76 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 .atria-home-v2 .home-token-layout .text-link {
   color: #edebe4;
+}
+/* Interaction feedback stays independent of preview colours and canvas geometry. */
+:is(.landing-page,.explore-page,.docs-page,.atria-builder) :is(button,a[href],select,[role="menuitem"]) {
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+@media (hover: hover) {
+  :is(.landing-page,.explore-page,.docs-page,.atria-builder) :is(button,a[href],[role="menuitem"]):not(:disabled,[aria-disabled="true"]):hover,
+  .resource-choice:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+}
+:is(.landing-page,.explore-page,.docs-page,.atria-builder) :is(button,a[href],[role="menuitem"]):not(:disabled,[aria-disabled="true"]):active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+:is(.landing-page,.explore-page,.docs-page,.atria-builder) :is(button,a[href],input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px #111 !important;
+}
+:is(.explore-page,.atria-builder) :is(button:disabled,[aria-disabled="true"]) {
+  cursor: not-allowed !important;
+  opacity: .55;
+}
+:is(.explore-page,.atria-builder) :is([aria-current="page"],[aria-selected="true"],button[aria-pressed="true"]) {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  text-decoration-thickness: 2px;
+}
+.resource-choice:has(input[type="checkbox"]:checked) {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.studio-page [aria-invalid="true"] { border-style: dashed !important; }
+.action-feedback {
+  position: fixed;
+  z-index: 10000;
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom)) 0;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(90vw, 32rem);
+  pointer-events: none;
+}
+.action-feedback:not(:empty) {
+  padding: .65rem 1rem;
+  background: #18181b;
+  color: white;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  font: 500 .875rem/1.5 system-ui, sans-serif;
+}
+.action-feedback button {
+  pointer-events: auto;
+  margin-left: .6rem;
+  background: transparent;
+  color: white;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.landing-page,.explore-page,.docs-page,.atria-builder) :is(button,a,input,textarea,select,.resource-choice,[role="menuitem"]) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.builder-canvas-swatches button[aria-pressed="true"] {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px #111;
+}
+@media (forced-colors: active) {
+  :is(.landing-page,.explore-page,.docs-page,.atria-builder) :focus-visible {
+    outline-color: Highlight !important;
+  }
 }

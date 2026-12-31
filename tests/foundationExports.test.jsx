@@ -120,7 +120,7 @@ it('exports distinct palette variables and retains unrelated colours when a row 
   expect(reopened).toContain('--color-new-colour-2: #A0A0A0;');
 });
 
-it('copies collision-safe colour CSS from the library that matches the detail export', () => {
+it('copies collision-safe colour CSS from the library that matches the detail export', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
   try {
@@ -142,6 +142,7 @@ it('copies collision-safe colour CSS from the library that matches the detail ex
     openLibrary();
     fireEvent.click(screen.getByLabelText('Select Neutral & Minimal'));
     fireEvent.click(screen.getByRole('button', { name: 'Copy selected CSS (1)' }));
+    await screen.findByText('Copied to clipboard');
 
     const copied = writeText.mock.lastCall[0];
     expect(copied).toContain('/* Neutral & Minimal */\n' + detailCss);
@@ -157,7 +158,7 @@ it('copies collision-safe colour CSS from the library that matches the detail ex
   }
 });
 
-it('copies validated typography CSS from the library that matches the detail export', () => {
+it('copies validated typography CSS from the library that matches the detail export', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
   try {
@@ -173,6 +174,7 @@ it('copies validated typography CSS from the library that matches the detail exp
     openLibrary();
     fireEvent.click(screen.getByLabelText('Select Modern Sans'));
     fireEvent.click(screen.getByRole('button', { name: 'Copy selected CSS (1)' }));
+    await screen.findByText('Copied to clipboard');
 
     const copied = writeText.mock.lastCall[0];
     expect(copied).toContain('/* Modern Sans */\n' + detailCss);
@@ -187,7 +189,7 @@ it('copies validated typography CSS from the library that matches the detail exp
   }
 });
 
-it('keeps bulk radius CSS aligned with saved radius names and values', () => {
+it('keeps bulk radius CSS aligned with saved radius names and values', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
   try {
@@ -203,6 +205,7 @@ it('keeps bulk radius CSS aligned with saved radius names and values', () => {
     fireEvent.click(screen.getByLabelText('Select Soft Corners'));
     const radiusSection = screen.getByRole('heading', { name: 'Radius & shadows' }).closest('section');
     fireEvent.click(within(radiusSection).getByRole('button', { name: 'Copy selected CSS (1)' }));
+    await screen.findByText('Copied to clipboard');
 
     const copied = writeText.mock.lastCall[0];
     expect(copied).toContain('--radius-sharp: 2px;');

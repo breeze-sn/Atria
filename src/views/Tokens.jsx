@@ -1,3 +1,4 @@
+import useFeedback from '../components/useFeedback.jsx';
 import React,{useMemo,useState} from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {Plus,Copy,Download,Trash,MagnifyingGlass,Check} from '@phosphor-icons/react';
@@ -11,9 +12,15 @@ const errorText={display:'block',marginTop:5,fontSize:10,color:'#b54747',lineHei
 const control={minWidth:0,padding:'9px 10px',borderWidth:1,borderStyle:'solid',borderColor:'var(--line)',background:'#fff',color:'var(--ink)',font:'inherit',fontSize:11};
 const action={display:'inline-flex',alignItems:'center',gap:6,padding:'8px 10px',border:'1px solid var(--ink)',background:'#242420',color:'#fff',fontSize:10,cursor:'pointer'};
 
-function CopyValue({value,color}){const [done,setDone]=useState(false);return <button title="Copy" onClick={async()=>{try{await navigator.clipboard.writeText(value);setDone(true);setTimeout(()=>setDone(false),1200)}catch{}}} style={{border:0,background:'transparent',cursor:'pointer',color:color||'inherit'}}>{done?<Check size={14}/>:<Copy size={14}/>}</button>}
+function CopyValue({value,color,feedback}){
+ const done=feedback.key===value;
+ return <button type="button" title="Copy" aria-label={done?'Copied':'Copy'} onClick={()=>feedback.copy(value,value)} style={{border:0,background:'transparent',cursor:'pointer',color:color||'inherit'}}>
+  {done?<Check size={14}/>:<Copy size={14}/>}
+ </button>
+}
 
 export default function Tokens(){
+ const feedback=useFeedback();
  const [{tokens, collections},saveWorkspace,reset]=useStudioData('tokens');
  const [query,setQuery]=useState('');const [group,setGroup]=useState(null);const [selected,setSelected]=useState([]);const [activeTokenId,setActiveToken]=useState(null);const [importText,setImportText]=useState('');const [review,setReview]=useState(null);const [draftErrors,setDraftErrors]=useState({});const [edits,setEdits]=useState({});
  const [draft,setDraft]=useState({name:'',value:'',type:'color',description:'',group:DEFAULT_COLLECTION});
@@ -25,17 +32,24 @@ export default function Tokens(){
  const isDark = previewTheme === 'dark';
  const selectedCollection=collections.includes(group)?group:null;
  const canManage=selectedCollection!==null&&!BUILT_IN_COLLECTIONS.includes(selectedCollection);
+ const trigger=React.useRef(null);
+ React.useEffect(()=>{
+  if(!activeTokenId && trigger.current){
+   trigger.current.focus();
+   trigger.current=null;
+  }
+ },[activeTokenId]);
  const activeToken=tokens.find(token=>token.id===activeTokenId);
  const save=updateTokens=>saveWorkspace(current=>({...current,tokens:updateTokens(current.tokens)}));
 
  const visible=useMemo(()=>tokens.filter(t=>(selectedCollection===null||t.group===selectedCollection)&&[t.name,t.value,t.description].join(' ').toLowerCase().includes(query.toLowerCase())),[tokens,selectedCollection,query]);
  const css=':root {\n'+tokens.map(t=>'  --atria-'+t.name.replaceAll('.','-')+': '+t.value+';').join('\n')+'\n}';
  const json=JSON.stringify(tokens.map(({name,value,type,description,group})=>({name,value,type,description,group})),null,2);
- const download=kind=>{const url=URL.createObjectURL(new Blob([kind==='json'?json:css],{type:kind==='json'?'application/json':'text/css'}));const a=document.createElement('a');a.href=url;a.download='atria-tokens.'+kind;a.click();URL.revokeObjectURL(url)};
+ const download=kind=>feedback.download('atria-tokens.'+kind,kind==='json'?json:css,kind==='json'?'application/json':'text/css');
  const add=()=>{const errors=validateToken(draft,tokens);setDraftErrors(errors);if(Object.keys(errors).length)return;const token={...draft,group:collections.includes(draft.group)?draft.group:DEFAULT_COLLECTION,name:draft.name.trim(),value:draft.value.trim(),id:crypto.randomUUID()};save(items=>[...items,token]);setDraft({name:'',value:'',type:'color',description:'',group:token.group})};
  const previewImport=()=>setReview(parseTokenImport(importText,tokens));
  const loadImportFile=async e=>{const file=e.target.files?.[0];if(!file)return;try{const text=await file.text();setImportText(text);setReview(parseTokenImport(text,tokens))}catch{setReview({fileError:'Could not read that file.',rows:[]})}e.target.value=''};
- const applyImport=()=>{const fresh=rowsToTokens(review.rows,()=>crypto.randomUUID());if(!fresh.length)return;saveWorkspace(current=>restoreTokenWorkspace({...current,tokens:[...current.tokens,...fresh]},[]));setReview(null);setImportText('')};
+ const applyImport=()=>{const fresh=rowsToTokens(review.rows,()=>crypto.randomUUID());if(!fresh.length)return;saveWorkspace(current=>restoreTokenWorkspace({...current,tokens:[...current.tokens,...fresh]},[]));setReview(null);setImportText('');feedback.notify('Imported '+fresh.length+(fresh.length===1?' token':' tokens'))};
  const importable=review?review.rows.filter(r=>r.status==='new').length:0;
  const update=(id,field,value)=>save(items=>items.map(t=>t.id===id?{...t,[field]:value}:t));
  const editFor=(t,field)=>edits[t.id]&&field in edits[t.id]?edits[t.id][field]:t[field];
@@ -80,6 +94,7 @@ export default function Tokens(){
  } : control;
 
  return <div className="studio-page">
+  {!activeToken&&feedback.status}
   <h1 className="sr-only">Tokens</h1>
   <div className="section-index">[ STUDIO / TOKENS ]</div>
   <div className="studio-page-heading">
@@ -106,10 +121,10 @@ export default function Tokens(){
   </form>
   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',margin:'12px 0'}}>
    <p style={{fontSize:10,color:'#888',margin:0}}>Select multiple tokens to copy them as CSS variables.</p>
-   <button style={{...action,opacity:selected.length?1:.5}} disabled={!selected.length} onClick={()=>navigator.clipboard.writeText(':root {\n'+tokens.filter(t=>selected.includes(t.id)).map(t=>'  --atria-'+t.name.replaceAll('.','-')+': '+t.value+';').join('\n')+'\n}') }><Copy size={13}/> Copy selected CSS ({selected.length})</button>
+   <button style={{...action,opacity:selected.length?1:.5}} disabled={!selected.length} onClick={()=>feedback.copy(':root {\n'+tokens.filter(t=>selected.includes(t.id)).map(t=>'  --atria-'+t.name.replaceAll('.','-')+': '+t.value+';').join('\n')+'\n}') }><Copy size={13}/> Copy selected CSS ({selected.length})</button>
   </div>
   <div data-theme={previewTheme} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
-   {visible.map(t=><article key={t.id} style={{
+   {visible.map(t=><article className="resource-choice" key={t.id} style={{
      minWidth:0,
      padding:14,
      border:'1px solid '+(selected.includes(t.id)?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),
@@ -126,7 +141,7 @@ export default function Tokens(){
     <div style={{display:'flex',alignItems:'center',gap:7,marginTop:10}}>
      {t.type==='color'&&<input type="color" aria-label="Token colour" value={/^#[0-9a-f]{6}$/i.test(t.value)?t.value:'#777777'} onChange={e=>update(t.id,'value',e.target.value)} style={{width:34,height:34,padding:2,border:'1px solid '+(isDark?'#3f3f46':'var(--line)'),background:isDark?'#161618':'#fff',borderRadius:3,boxShadow:isDark?'0 0 0 1px rgba(255,255,255,0.2)':'0 0 0 1px rgba(0,0,0,0.12)'}}/>}
      <input value={editFor(t,'value')} aria-label="Token value" aria-invalid={Boolean(errorFor(t,'value'))} aria-describedby={errorFor(t,'value')?'err-value-'+t.id:undefined} onChange={e=>edit(t,'value',e.target.value)} onBlur={()=>revert(t,'value')} style={{...cardControlStyle,flex:1,minWidth:0,borderColor:errorFor(t,'value')?'#b54747':isDark?'#38383e':'var(--line)'}}/>
-     <CopyValue value={'--atria-'+t.name.replaceAll('.','-')+': '+t.value+';'} color={isDark?'#f4f3ef':undefined}/>
+     <CopyValue feedback={feedback} value={'--atria-'+t.name.replaceAll('.','-')+': '+t.value+';'} color={isDark?'#f4f3ef':undefined}/>
      <button title="Delete token" onClick={()=>{save(items=>items.filter(x=>x.id!==t.id));setSelected(old=>old.filter(id=>id!==t.id))}} style={{border:0,background:'transparent',color:isDark?'#a1a1aa':'inherit',cursor:'pointer'}}><Trash size={14}/></button>
     </div>
     {errorFor(t,'value')&&<small id={'err-value-'+t.id} role="alert" style={{...errorText,color:isDark?'#f87171':'#b54747'}}>{errorFor(t,'value')}</small>}
@@ -136,17 +151,25 @@ export default function Tokens(){
       {collections.map(name=><option key={name}>{name}</option>)}
      </select>
     </label>
-    <button onClick={()=>setActiveToken(t.id)} style={{...cardControlStyle,width:'100%',marginTop:10,cursor:'pointer'}}>Open token <span style={{float:'right'}}>↗</span></button>
+    <button onClick={e=>{trigger.current=e.currentTarget;feedback.notify(null);setActiveToken(t.id)}} style={{...cardControlStyle,width:'100%',marginTop:10,cursor:'pointer'}}>Open token <span style={{float:'right'}}>↗</span></button>
    </article>)}
    {!visible.length&&<p style={{padding:16,color:'#888',fontSize:11}}>No matching tokens.</p>}
   </div>
-  {activeToken&&<div role="presentation" onClick={()=>setActiveToken(null)} className="studio-modal-backdrop" data-theme={previewTheme} style={{position:'fixed',inset:0,zIndex:1100,background:isDark?'#000000b3':'#17171780',display:'grid',placeItems:'center',padding:18}}>
-   <section role="dialog" aria-modal="true" aria-labelledby="token-detail-title" onClick={e=>e.stopPropagation()} className="studio-modal-dialog" style={{width:'min(100%,520px)',maxHeight:'85vh',overflow:'auto',background:isDark?'#1c1c1f':'#fff',border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),color:isDark?'#f4f3ef':'inherit',padding:20,borderRadius:8}}>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}><div style={{textAlign:'left'}}><span className="studio-kicker">{activeToken.group} / {activeToken.type}</span><h3 id="token-detail-title" style={{fontSize:20,margin:'7px 0',color:isDark?'#f4f3ef':'inherit'}}>{activeToken.name}</h3></div><button onClick={()=>setActiveToken(null)} aria-label="Close token details" style={{...control,background:isDark?'#27272a':'#fff',color:isDark?'#f4f3ef':'var(--ink)',border:'1px solid '+(isDark?'#38383e':'var(--line)')}}>Close</button></div>
+  {activeToken&&<div role="presentation" onClick={()=>{feedback.notify(null);setActiveToken(null)}} className="studio-modal-backdrop" data-theme={previewTheme} style={{position:'fixed',inset:0,zIndex:1100,background:isDark?'#000000b3':'#17171780',display:'grid',placeItems:'center',padding:18}}>
+   <section onKeyDown={e=>{
+    if(e.key==='Escape'){feedback.notify(null);setActiveToken(null)}
+    if(e.key==='Tab'){
+     const buttons=e.currentTarget.querySelectorAll('button');
+     const first=buttons[0], last=buttons[buttons.length-1];
+     if(e.shiftKey?e.target===first:e.target===last){e.preventDefault();(e.shiftKey?last:first).focus()}
+    }
+   }} role="dialog" aria-modal="true" aria-labelledby="token-detail-title" onClick={e=>e.stopPropagation()} className="studio-modal-dialog" style={{width:'min(100%,520px)',maxHeight:'85vh',overflow:'auto',background:isDark?'#1c1c1f':'#fff',border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),color:isDark?'#f4f3ef':'inherit',padding:20,borderRadius:8}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}><div style={{textAlign:'left'}}><span className="studio-kicker">{activeToken.group} / {activeToken.type}</span><h3 id="token-detail-title" style={{fontSize:20,margin:'7px 0',color:isDark?'#f4f3ef':'inherit'}}>{activeToken.name}</h3></div><button autoFocus onClick={()=>{feedback.notify(null);setActiveToken(null)}} aria-label="Close token details" style={{...control,background:isDark?'#27272a':'#fff',color:isDark?'#f4f3ef':'var(--ink)',border:'1px solid '+(isDark?'#38383e':'var(--line)')}}>Close</button></div>
     <p style={{fontSize:12,color:isDark?'#a1a1aa':'#777'}}>{activeToken.description||'No description added.'}</p>
     {activeToken.type==='color'&&<div style={{display:'flex',alignItems:'center',gap:10,margin:'12px 0'}}><span style={{width:36,height:36,borderRadius:4,background:activeToken.value,boxShadow:isDark?'0 0 0 1px rgba(255,255,255,0.22)':'0 0 0 1px rgba(0,0,0,0.15)'}}/><code style={{fontSize:12,color:isDark?'#f4f3ef':'#242420'}}>{activeToken.value}</code></div>}
     <pre style={{whiteSpace:'pre-wrap',padding:14,background:'#242420',color:'#e9e7e1',fontSize:11,lineHeight:1.7}}>--atria-{activeToken.name.replaceAll('.','-')}: {activeToken.value};</pre>
-    <button style={action} onClick={()=>navigator.clipboard.writeText('--atria-'+activeToken.name.replaceAll('.','-')+': '+activeToken.value+';')}><Copy size={13}/> Copy CSS</button>
+    {feedback.status}
+    <button style={action} onClick={()=>feedback.copy('--atria-'+activeToken.name.replaceAll('.','-')+': '+activeToken.value+';')}><Copy size={13}/> Copy CSS</button>
    </section>
   </div>}
   <section style={{marginTop:20,padding:16,border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),background:isDark?'#18181b':'#fafaf8',color:isDark?'#f4f3ef':'inherit'}}>
@@ -184,7 +207,7 @@ export default function Tokens(){
     </>}
    </div>}
   </section>
-  <section style={{marginTop:22}}><div className="placeholder-panel-heading"><div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>LIVE EXPORT PREVIEW</span><h3 style={{color:isDark?'#f4f3ef':'inherit'}}>CSS custom properties</h3></div><CopyValue value={css} color={isDark?'#f4f3ef':undefined}/></div><pre style={{whiteSpace:'pre',overflowX:'auto',padding:15,background:isDark?'#141416':'#242420',color:'#e9e7e1',border:'1px solid '+(isDark?'#27272a':'#333'),fontSize:10,lineHeight:1.8}}>{css}</pre></section>
+  <section style={{marginTop:22}}><div className="placeholder-panel-heading"><div><span className="studio-kicker" style={{color:isDark?'#71717a':'#999'}}>LIVE EXPORT PREVIEW</span><h3 style={{color:isDark?'#f4f3ef':'inherit'}}>CSS custom properties</h3></div><CopyValue feedback={feedback} value={css} color={isDark?'#f4f3ef':undefined}/></div><pre style={{whiteSpace:'pre',overflowX:'auto',padding:15,background:isDark?'#141416':'#242420',color:'#e9e7e1',border:'1px solid '+(isDark?'#27272a':'#333'),fontSize:10,lineHeight:1.8}}>{css}</pre></section>
   <div style={{display:'flex',justifyContent:'flex-end',marginTop:14}}><button style={{...cardControlStyle,cursor:'pointer'}} onClick={()=>{if(window.confirm('Restore starter tokens and collections?')){reset();selectCollection(null)}}}>Reset starter tokens</button></div>
  </div>;
 }
