@@ -67,10 +67,10 @@ Examples are starting points, not a replacement for reviewing accessibility, val
 - JavaScript and CSS
 - Phosphor Icons
 - Browser local storage for local resource customisation
-- Express health-check server scaffold
-- Prisma configuration scaffold for PostgreSQL
+- Express health check and optional private Studio backups
+- Prisma and PostgreSQL for backup storage
 
-The frontend is hosted by Next.js App Router. The current product UI remains a client-rendered React application during this migration, preserving its existing React Router journeys and browser interactions. The current resource collections are local starter data; Atria does not yet provide hosted accounts, cloud sync, collaborative editing, or community publishing. The Express server currently exposes a health endpoint, and the Prisma schema is an initial database scaffold.
+The frontend is hosted by Next.js App Router. The current product UI remains a client-rendered React application during this migration, preserving its existing React Router journeys and browser interactions. The current resource collections are local starter data; Atria does not yet provide hosted accounts, cloud sync, collaborative editing, or community publishing. Studio supports manual JSON transfers and optional private backups with host-issued keys. See [Studio backup setup and recovery](docs/features/api-reference.md).
 
 ## Run locally
 
@@ -98,7 +98,7 @@ To run the optional health-check server in a second terminal:
 npm run dev:server
 ```
 
-The server listens on port 4000 by default. Check `/api/health`. Database-backed features are not yet connected; see `.env.example` before configuring the Prisma scaffold.
+The server listens on port 4000 by default. Check `/api/health`. Online backups require a configured database and API origin. JSON transfers work offline.
 
 ## Repository structure
 
@@ -109,8 +109,8 @@ Atria/
 │   ├── workflows/            # Build verification
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/                     # Product, design, architecture, and contributor docs
-├── prisma/                   # Initial Prisma schema
-├── server/                   # Express API scaffold and health route
+├── prisma/                   # Backup schema and migrations
+├── server/                   # Express health and backup endpoints
 ├── src/
 │   ├── data/                 # Starter resource data and local persistence
 │   ├── layouts/              # Explore Studio layout

@@ -157,3 +157,32 @@ describe('project storage', () => {
     expect(named('Other tab')).toBeDefined();
   });
 });
+
+it('backs up unsaved canvas edits and restores copies only after confirmation', async () => {
+  open();
+  click('Button');
+  retitle('Alpha');
+  const dialog = showProjects();
+  fireEvent.click(dialog.getByText('Back up or restore Studio projects'));
+  let saved;
+  const api = vi.fn(async (_, options) => {
+    if (options.body) saved = JSON.parse(options.body);
+    return Response.json(saved);
+  });
+  vi.stubGlobal('fetch', api);
+  try {
+    fireEvent.change(dialog.getByLabelText(/Private account key/), {target:{value:'a'.repeat(64)}});
+    click('Save online', dialog);
+    await dialog.findByText('Private backup saved.');
+    expect(saved.projects[0].items[0].type).toBe('Button');
+    click('Load latest backup', dialog);
+    const confirm = await dialog.findByText('Restore as copies');
+    expect(dialog.queryByText('Alpha 2')).toBeNull();
+    fireEvent.click(confirm);
+    expect(named('Alpha 2').items).toEqual(named('Alpha').items);
+    reload();
+    expect(nameInput().value).toBe('Alpha 2');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

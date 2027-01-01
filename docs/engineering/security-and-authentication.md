@@ -2,69 +2,15 @@
 
 ## 1. Current security posture
 
-Atria is a **client-only static application**:
-
-- no backend or server application;
-- no API;
-- no database;
-- no authentication;
-- no user accounts or sessions;
-- no cookies or browser storage of application data;
-- no secrets in the repository;
-- no file uploads;
-- no user-generated content rendering.
-
-The attack surface is therefore limited to the browser, third-party links, dependencies, and the
-static hosting configuration.
-
----
+Studio saves to browser storage. A separate Express service supports optional private PostgreSQL snapshots. See [ADR 0010](../architecture/adr/0010-private-backups.md) and the [recovery guide](../features/api-reference.md).
 
 ## 2. Authentication
 
-There is no authentication.
-
-| Capability | Status |
-|---|---|
-| Sign up / sign in | Not implemented |
-| Password reset | Not implemented |
-| Session management | Not implemented |
-| OAuth / SSO | Not implemented |
-| Role-based access | Not implemented |
-| Protected routes | Not implemented |
-| User profiles | Not implemented |
-| Workspace ownership | Not implemented |
-
-All routes are public. The Studio briefs are visible to anyone with the URL. There is no user-specific
-data to protect.
-
-Any future authentication design must include an ADR and a security review.
-
----
+Public pages and the health check require no login. Both backup operations require a host-issued bearer key. There are no browser sessions, password resets or team roles. The server looks up the key digest and scopes every snapshot operation to that account. Access to the local browser profile remains independent of the key.
 
 ## 3. Data protection
 
-### What data exists
-
-- Static content embedded in the bundle.
-- Public contact links.
-- Public Google Docs URLs.
-- Local UI state in memory.
-- Clipboard content written on user action.
-
-### What data does not exist
-
-- Personal user records.
-- Design-system data owned by users.
-- Uploaded files.
-- Analytics or telemetry.
-- Payment information.
-- Authentication secrets.
-
-### Storage
-
-No `localStorage`, `sessionStorage`, IndexedDB, or cookies are used by the application.
-
----
+Projects, resource edits and restored copies persist in localStorage. JSON files and database rows contain plaintext project data. Use a private browser profile and protect downloaded copies. Never put keys in URLs, logs or project fields. Review hosting, database access and key distribution before enabling online saves.
 
 ## 4. Client-side controls
 
@@ -74,9 +20,9 @@ No `localStorage`, `sessionStorage`, IndexedDB, or cookies are used by the appli
 | Clipboard | User-initiated; failure handled without false success |
 | Dependencies | Small runtime surface (React, React DOM, React Router, Phosphor Icons) |
 | Secrets | None committed |
-| Configuration | No environment variables or secret injection |
+| Configuration | Keep DATABASE_URL server-side |
 | Rendering | No `dangerouslySetInnerHTML`, `innerHTML`, or dynamic HTML evaluation |
-| User input | No user input fields in the current app |
+| User input | Validate snapshot shape and size on import and upload |
 
 The app does not evaluate user-provided code or render untrusted HTML.
 
