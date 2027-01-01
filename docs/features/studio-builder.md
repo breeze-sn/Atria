@@ -14,6 +14,8 @@ Above 800px the three workspace columns remain visible together.
 
 All projects live in the `atria:builder:projects` local storage entry. A workspace saved before projects existed becomes the first project; its old `atria:builder:*` entries are read but left in place.
 
+Use **Back up or restore Studio projects** in Projects to download JSON, import copies or save and load private snapshots with a host-issued key. See [backup limits and recovery](api-reference.md).
+
 ## Verification
 
 - Chromium checks passed at 320×900, 375×900, 430×900, and 1280×900.

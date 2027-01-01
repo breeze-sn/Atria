@@ -1,8 +1,9 @@
+import WorkspaceBackup from './WorkspaceBackup.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from '@phosphor-icons/react';
 
 // Project list shown as a dialog: create, open, rename, duplicate and delete.
-export default function StudioProjects({ workspace, error, onCreate, onOpen, onRename, onDuplicate, onDelete, onClose }) {
+export default function StudioProjects({ snapshot, onRestore, workspace, error, onCreate, onOpen, onRename, onDuplicate, onDelete, onClose }) {
   const [renaming, setRenaming] = useState(null);
   const [draft, setDraft] = useState('');
   const [deleting, setDeleting] = useState(null);
@@ -26,7 +27,7 @@ export default function StudioProjects({ workspace, error, onCreate, onOpen, onR
       if (renaming || deleting) { setRenaming(null); setDeleting(null); } else onClose();
     }
     if (event.key !== 'Tab') return;
-    const controls = [...dialog.current.querySelectorAll('button:not(:disabled),input')];
+    const controls = [...dialog.current.querySelectorAll('button:not(:disabled),input:not(:disabled),summary')];
     const first = controls[0], last = controls.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -72,6 +73,7 @@ export default function StudioProjects({ workspace, error, onCreate, onOpen, onR
           </li>;
         })}
       </ul>
+      <WorkspaceBackup snapshot={snapshot} onRestore={onRestore} />
       <footer><button onClick={onCreate}>New project</button></footer>
     </section>
   </div>;

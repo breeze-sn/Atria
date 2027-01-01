@@ -43,7 +43,7 @@ const readJson = (key) => {
   }
 };
 
-function readStored() {
+export function readStored() {
   const stored = readJson(PROJECTS_KEY);
   if (!Array.isArray(stored?.projects)) return null;
   const projects = stored.projects.filter(isProject);

@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Bell, Cards, Check, CheckSquare, Code, Copy, CursorClick, Download, FloppyDisk, FolderOpen, Image, Moon, Palette, Plus, Rows, SidebarSimple, SquaresFour, Stack, Sun, Tag, Textbox, ToggleRight, Trash, UserCircle, X } from '@phosphor-icons/react';
 import { buildReactExport } from '../data/studioExport.js';
 import { useThemePreview } from '../context/ThemeContext.jsx';
+import { restoreCopies } from '../data/workspaceBackup.js';
 import StudioProjects from '../components/StudioProjects.jsx';
-import { DEFAULT_NAME, addProject, deleteProject, duplicateProject, loadWorkspace, makeProject, openProject, putProject, renameProject, uniqueName, updateWorkspace } from '../data/studioProjects.js';
+import { DEFAULT_NAME, addProject, deleteProject, duplicateProject, loadWorkspace, makeProject, openProject, putProject, readStored, renameProject, uniqueName, updateWorkspace } from '../data/studioProjects.js';
 import './studio.css';
 
 const paletteSets = [
@@ -271,7 +272,7 @@ export default function Studio() {
     </div>:<p className="builder-no-selection">Select an element on the canvas or add a component.</p>}
    </aside>
   </div>
-  {projectsOpen&&<StudioProjects workspace={workspace} error={storageError} onCreate={createProject} onOpen={id=>switchTo(current=>openProject(current,id))} onRename={rename} onDuplicate={duplicate} onDelete={destroy} onClose={()=>setProjectsOpen(false)}/>}
+  {projectsOpen&&<StudioProjects snapshot={()=>withOpenProject(readStored()??workspace)} onRestore={backup=>switchTo(current=>restoreCopies(current,backup))} workspace={workspace} error={storageError} onCreate={createProject} onOpen={id=>switchTo(current=>openProject(current,id))} onRename={rename} onDuplicate={duplicate} onDelete={destroy} onClose={()=>setProjectsOpen(false)}/>}
   {exportOpen&&<div className="builder-modal-bg" onClick={()=>setExportOpen(false)}><section className="builder-modal" role="dialog" aria-modal="true" aria-labelledby="builder-export-title" ref={exportDialog} onClick={e=>e.stopPropagation()}><header><div><small>DEVELOPER HANDOFF</small><h2 id="builder-export-title">Export your system</h2></div><button onClick={()=>setExportOpen(false)} aria-label="Close export"><X size={17}/></button></header><nav>{['React','CSS','HTML','Tokens'].map(x=><button className={format===x?'active':''} key={x} onClick={()=>setFormat(x)}>{x}</button>)}</nav><pre>{output}</pre><footer><button onClick={copy}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':'Copy code'}</button><button onClick={download}><Download size={14}/> Download</button></footer></section></div>}
  </div>;
 }

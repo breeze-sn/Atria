@@ -487,3 +487,10 @@
   white-space: nowrap;
   border: 0;
 }
+
+.workspace-backup { margin: 12px 0; font-size: 13px; }
+.workspace-backup summary { cursor: pointer; margin-bottom: 10px; }
+.workspace-backup fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.workspace-backup label { display: grid; width: 100%; gap: 5px; }
+.workspace-backup input { min-width: 0; max-width: 100%; }
+.workspace-backup p[role=status] { margin-top: 10px; }
