@@ -83,7 +83,7 @@ export default function Tokens(){
   <h1 className="sr-only">Tokens</h1>
   <div className="section-index">[ STUDIO / TOKENS ]</div>
   <div className="studio-page-heading">
-   <div><span className="studio-status">DESIGN VALUES / DEVELOPER READY</span><h2>Tokens</h2></div>
+   <div><span className="studio-status">DESIGN VALUES / DEVELOPER READY</span><h2>Tokens</h2><a className="usage-link" href="/docs#tokens">Usage guide</a></div>
    <div style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>
     <button style={action} onClick={()=>download('css')}><Download size={13}/> CSS</button>
     <button style={action} onClick={()=>download('json')}><Download size={13}/> JSON</button>
