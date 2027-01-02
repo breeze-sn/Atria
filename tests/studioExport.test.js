@@ -90,3 +90,15 @@ describe('buildReactExport', () => {
     await compiles(code);
   });
 });
+
+it('pairs duplicate layer selectors with escaped HTML and preserves zero values', async () => {
+  const { buildCSS, buildHTML } = await import('../src/data/studioExport.js');
+  const layer = { name: 'Save', type: 'Button', text: '<Save & go>', radius: 0, borderWidth: 0 };
+  const items = [layer, { ...layer, size: 19 }];
+  const css = buildCSS(items, [{ name: 'space.1', value: '4px' }]);
+  expect(css).toContain('--space-1: 4px');
+  expect(css).toContain('border-radius: 0px');
+  expect(css).toContain('border: 0px solid');
+  expect(css).toMatch(/\.atria-Save2 \{[^}]*font-size: 19px/);
+  expect(buildHTML(items)).toContain('class="atria-Save2">&lt;Save &amp; go&gt;');
+});

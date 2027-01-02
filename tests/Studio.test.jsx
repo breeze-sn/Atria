@@ -61,3 +61,31 @@ describe('Studio panel controls', () => {
     expect(trigger).toHaveFocus();
   });
 });
+
+it('keeps badge edits in sync with keyboard movement and CSS export', () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Badge' }));
+  const layer = screen.getByRole('group', { name: 'Badge 1' });
+  fireEvent.keyDown(layer, { key: 'ArrowRight', shiftKey: true });
+  expect(layer.style.left).toBe('46px');
+  fireEvent.change(screen.getByRole('slider', { name: /Radius/ }), { target: { value: '15' } });
+  expect(layer.firstElementChild.style.borderRadius).toBe('15px');
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+  expect(screen.getByRole('button', { name: 'Reset zoom' })).toHaveTextContent('125%');
+  fireEvent.keyDown(layer, { key: 'Escape' });
+  expect(screen.queryByLabelText('Layer name')).toBeNull();
+  fireEvent.focus(layer);
+  expect(screen.getByLabelText('Layer name')).toHaveValue('Badge 1');
+  fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+  fireEvent.click(screen.getByRole('button', { name: 'CSS' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('border-radius: 15px');
+});
+
+it('keeps a disabled button selectable and exports its disabled state', () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Button' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Enabled' }));
+  expect(screen.getByRole('button', { name: 'New button' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('<button disabled');
+  fireEvent.click(screen.getByRole('button', { name: 'HTML' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('<button disabled');
+});
