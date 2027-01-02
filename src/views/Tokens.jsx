@@ -1,6 +1,7 @@
-import React,{useMemo,useState} from 'react';
+import LibrarySearch, { matchesSearch } from '../components/LibrarySearch.jsx';
+import React,{useMemo,useState,useRef,useEffect} from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {Plus,Copy,Download,Trash,MagnifyingGlass,Check} from '@phosphor-icons/react';
+import {Plus,Copy,Download,Trash,Check} from '@phosphor-icons/react';
 import {useStudioData} from '../data/studioStore.js';
 import {parseTokenImport,rowsToTokens} from '../data/tokenImport.js';
 import {validateName,validateValue,validateToken} from '../data/tokenValidation.js';
@@ -25,10 +26,28 @@ export default function Tokens(){
  const isDark = previewTheme === 'dark';
  const selectedCollection=collections.includes(group)?group:null;
  const canManage=selectedCollection!==null&&!BUILT_IN_COLLECTIONS.includes(selectedCollection);
+ const opener=useRef(null);
+ const dialog=useRef(null);
+ useEffect(()=>{
+   if(!activeTokenId)return;
+   const trigger=opener.current;
+   dialog.current?.querySelector('button')?.focus();
+   return ()=>trigger?.focus();
+ },[activeTokenId]);
+ function onDetailKey(event){
+   if(event.key==='Escape'){event.stopPropagation();setActiveToken(null);}
+   if(event.key!=='Tab')return;
+   const controls=dialog.current.querySelectorAll('button');
+   const first=controls[0],last=controls[controls.length-1];
+   if(event.shiftKey?event.target===first:event.target===last){
+     event.preventDefault();
+     (event.shiftKey?last:first).focus();
+   }
+ }
  const activeToken=tokens.find(token=>token.id===activeTokenId);
  const save=updateTokens=>saveWorkspace(current=>({...current,tokens:updateTokens(current.tokens)}));
 
- const visible=useMemo(()=>tokens.filter(t=>(selectedCollection===null||t.group===selectedCollection)&&[t.name,t.value,t.description].join(' ').toLowerCase().includes(query.toLowerCase())),[tokens,selectedCollection,query]);
+ const visible=useMemo(()=>tokens.filter(t=>(selectedCollection===null||t.group===selectedCollection)&&matchesSearch(query,t.name,t.value,t.description,t.group,t.type)),[tokens,selectedCollection,query]);
  const css=':root {\n'+tokens.map(t=>'  --atria-'+t.name.replaceAll('.','-')+': '+t.value+';').join('\n')+'\n}';
  const json=JSON.stringify(tokens.map(({name,value,type,description,group})=>({name,value,type,description,group})),null,2);
  const download=kind=>{const url=URL.createObjectURL(new Blob([kind==='json'?json:css],{type:kind==='json'?'application/json':'text/css'}));const a=document.createElement('a');a.href=url;a.download='atria-tokens.'+kind;a.click();URL.revokeObjectURL(url)};
@@ -89,13 +108,14 @@ export default function Tokens(){
     <button style={action} onClick={()=>download('json')}><Download size={13}/> JSON</button>
    </div>
   </div>
-  <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',margin:'22px 0 14px'}}>
-   <div style={{display:'flex',alignItems:'center',gap:6,border:'1px solid '+(isDark?'#38383e':'var(--line)'),background:isDark?'#1c1c1f':'#fff',padding:'0 9px',flex:1,minWidth:170}}>
-    <MagnifyingGlass size={14} color={isDark?'#a1a1aa':undefined}/>
-    <input placeholder="Find a token..." value={query} onChange={e=>setQuery(e.target.value)} style={{...cardControlStyle,borderWidth:0,width:'100%'}}/>
-   </div>
+  <LibrarySearch section="tokens" query={query} onQuery={setQuery} category={selectedCollection}
+    count={visible.length} total={tokens.length} dark={isDark}
+    emptyHint={!tokens.length?'Create a token below or import tokens to get started.':selectedCollection&&!query?'Choose another collection or add a token to this one.':null}
+    onClear={()=>{setQuery('');selectCollection(null)}}>
+   <div className="library-collections">
    {[null,...collections].map(name=><button key={name===null?'all-tokens':'collection-'+name} type="button" aria-pressed={selectedCollection===name} onClick={()=>selectCollection(name)} style={{...cardControlStyle,background:selectedCollection===name?(isDark?'#f4f3ef':'#242420'):(isDark?'#27272a':'#fff'),color:selectedCollection===name?(isDark?'#121214':'#fff'):(isDark?'#f4f3ef':'var(--ink)'),borderColor:isDark?'#38383e':'var(--line)',cursor:'pointer',maxWidth:'100%',overflowWrap:'anywhere'}}>{name??'All tokens'}</button>)}
-  </div>
+   </div>
+  </LibrarySearch>
   <form aria-label="Token collections" onSubmit={submitCollection} style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',margin:'0 0 14px'}}>
    <input aria-label={editingCollection?'Rename collection':'New collection name'} placeholder={editingCollection?'Collection name':'New collection name'} aria-invalid={Boolean(collectionError)} aria-describedby={collectionError?'collection-name-error':undefined} maxLength={60} value={collectionDraft} onChange={e=>{setCollectionDraft(e.target.value);setCollectionError('')}} style={{...cardControlStyle,flex:'1 1 180px'}}/>
    <button type="submit" style={action}>{editingCollection?'Save name':'Create collection'}</button>
@@ -108,8 +128,8 @@ export default function Tokens(){
    <p style={{fontSize:10,color:'#888',margin:0}}>Select multiple tokens to copy them as CSS variables.</p>
    <button style={{...action,opacity:selected.length?1:.5}} disabled={!selected.length} onClick={()=>navigator.clipboard.writeText(':root {\n'+tokens.filter(t=>selected.includes(t.id)).map(t=>'  --atria-'+t.name.replaceAll('.','-')+': '+t.value+';').join('\n')+'\n}') }><Copy size={13}/> Copy selected CSS ({selected.length})</button>
   </div>
-  <div data-theme={previewTheme} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10}}>
-   {visible.map(t=><article key={t.id} style={{
+  <div data-theme={previewTheme} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:10}}>
+   {visible.map(t=><article className="library-card" key={t.id} style={{
      minWidth:0,
      padding:14,
      border:'1px solid '+(selected.includes(t.id)?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),
@@ -136,12 +156,12 @@ export default function Tokens(){
       {collections.map(name=><option key={name}>{name}</option>)}
      </select>
     </label>
-    <button onClick={()=>setActiveToken(t.id)} style={{...cardControlStyle,width:'100%',marginTop:10,cursor:'pointer'}}>Open token <span style={{float:'right'}}>↗</span></button>
+    <button aria-label={"Open token "+t.name} onClick={e=>{opener.current=e.currentTarget;setActiveToken(t.id)}} style={{...cardControlStyle,width:'100%',marginTop:10,cursor:'pointer'}}>Open token <span style={{float:'right'}}>↗</span></button>
    </article>)}
-   {!visible.length&&<p style={{padding:16,color:'#888',fontSize:11}}>No matching tokens.</p>}
+
   </div>
   {activeToken&&<div role="presentation" onClick={()=>setActiveToken(null)} className="studio-modal-backdrop" data-theme={previewTheme} style={{position:'fixed',inset:0,zIndex:1100,background:isDark?'#000000b3':'#17171780',display:'grid',placeItems:'center',padding:18}}>
-   <section role="dialog" aria-modal="true" aria-labelledby="token-detail-title" onClick={e=>e.stopPropagation()} className="studio-modal-dialog" style={{width:'min(100%,520px)',maxHeight:'85vh',overflow:'auto',background:isDark?'#1c1c1f':'#fff',border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),color:isDark?'#f4f3ef':'inherit',padding:20,borderRadius:8}}>
+   <section ref={dialog} onKeyDown={onDetailKey} role="dialog" aria-modal="true" aria-labelledby="token-detail-title" onClick={e=>e.stopPropagation()} className="studio-modal-dialog" style={{width:'min(100%,520px)',maxHeight:'85vh',overflow:'auto',background:isDark?'#1c1c1f':'#fff',border:'1px solid '+(isDark?'#2e2e34':'var(--line)'),color:isDark?'#f4f3ef':'inherit',padding:20,borderRadius:8}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}><div style={{textAlign:'left'}}><span className="studio-kicker">{activeToken.group} / {activeToken.type}</span><h3 id="token-detail-title" style={{fontSize:20,margin:'7px 0',color:isDark?'#f4f3ef':'inherit'}}>{activeToken.name}</h3></div><button onClick={()=>setActiveToken(null)} aria-label="Close token details" style={{...control,background:isDark?'#27272a':'#fff',color:isDark?'#f4f3ef':'var(--ink)',border:'1px solid '+(isDark?'#38383e':'var(--line)')}}>Close</button></div>
     <p style={{fontSize:12,color:isDark?'#a1a1aa':'#777'}}>{activeToken.description||'No description added.'}</p>
     {activeToken.type==='color'&&<div style={{display:'flex',alignItems:'center',gap:10,margin:'12px 0'}}><span style={{width:36,height:36,borderRadius:4,background:activeToken.value,boxShadow:isDark?'0 0 0 1px rgba(255,255,255,0.22)':'0 0 0 1px rgba(0,0,0,0.15)'}}/><code style={{fontSize:12,color:isDark?'#f4f3ef':'#242420'}}>{activeToken.value}</code></div>}

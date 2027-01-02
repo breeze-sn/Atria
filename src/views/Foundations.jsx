@@ -1,5 +1,6 @@
+import LibrarySearch, { matchesSearch } from '../components/LibrarySearch.jsx';
 import React, { useId, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useOutletContext } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams, useParams, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Plus, Trash, ArrowCounterClockwise as RotateCounterClockwise } from '@phosphor-icons/react';
 import { useThemePreview } from '../context/ThemeContext.jsx';
 
@@ -56,7 +57,7 @@ const categories = [
 function CopyButton({value,label='Copy',isDark}) { const [copied,setCopied]=useState(false); return <button style={getButtonStyle(isDark)} onClick={async()=>{try{await navigator.clipboard.writeText(value);setCopied(true);window.setTimeout(()=>setCopied(false),1200)}catch{}}}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'Copied':label}</button>; }
 function downloadFile(name,content,type='text/css'){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
- return <article style={{
+ return <article className="library-card" style={{
    textAlign:'left',
    border:'1px solid '+(selected?(isDark?'#f4f3ef':'#242420'):(isDark?'#2e2e34':'var(--line)')),
    background:isDark?'#1c1c1f':'#fff',
@@ -101,14 +102,14 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
   )}
   <strong style={{display:'block',fontSize:13,marginBottom:5}}>{resource.name}</strong>
   <span style={{display:'block',fontSize:11,lineHeight:1.5,color:isDark?'#a1a1aa':'#777',minHeight:34}}>{resource.description}</span>
-  <div style={{display:'flex',gap:5,flexWrap:'wrap',marginTop:12}}>
+  <div style={{display:'flex',gap:5,flexWrap:'wrap',margin:'12px 0'}}>
     {resource.tags.map(tag=><span key={tag} style={{fontSize:9,padding:'4px 6px',background:isDark?'#27272a':'#f3f2ef',color:isDark?'#d4d4d8':'#666',borderRadius:2}}>{tag}</span>)}
   </div>
-  <button onClick={onClick} style={{
+  <button aria-label={"Open foundation "+resource.name} onClick={onClick} style={{
     ...buttonStyle,
     width:'100%',
     justifyContent:'center',
-    marginTop:13,
+    marginTop:"auto",
     background:isDark?'#27272a':'#fff',
     color:isDark?'#f4f3ef':'var(--ink)',
     border:'1px solid '+(isDark?'#38383e':'var(--line)')
@@ -116,7 +117,28 @@ function ResourceCard({resource,category,onClick,selected,onSelect,isDark}) {
  </article>;
 }
 function FoundationsLibrary(){
- const navigate=useNavigate();const [selected,setSelected]=useState({});
+ const navigate=useNavigate();const location=useLocation();
+ const [params,setParams]=useSearchParams();
+ const selected=location.state?.selection || {};
+ const query=params.get('q') || '';
+ const labels=categories.map(c=>c.label);
+ const filter=labels.find(label=>label===params.get('category')) || '';
+ const visible=categories.flatMap(category=>{
+   if(filter && category.label!==filter)return [];
+   const resources=category.resources.filter(r=>matchesSearch(query,category.label,r.name,r.description,r.tags));
+   return resources.length ? [{category,resources}] : [];
+ });
+ function updateFilters(q,category){
+   const next=new URLSearchParams(params);
+   if(q)next.set('q',q);else next.delete('q');
+   if(category)next.set('category',category);else next.delete('category');
+   setParams(next,{replace:true,state:location.state});
+ }
+ function toggle(category,id){
+   const ids=selected[category] || [];
+   const selection={...selected,[category]:ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]};
+   navigate(location.pathname+location.search,{replace:true,state:{...location.state,selection}});
+ }
  const outlet=useOutletContext();const themeContext=useThemePreview();
  const previewTheme=outlet?.previewTheme??themeContext.previewTheme;
  const setPreviewTheme=outlet?.setPreviewTheme??themeContext.setPreviewTheme;
@@ -129,10 +151,15 @@ function FoundationsLibrary(){
    <div><span className="studio-status">DESIGN RESOURCE LIBRARY</span><h2>Foundations</h2></div>
   </div>
   <p style={{fontSize:13,color:isDark?'#a1a1aa':'#777',lineHeight:1.7,maxWidth:600,margin:'8px 0 28px'}}>Explore ready-to-use foundations for your next product. Open any resource to customise its values, copy them or export them for your project.</p>
-  {categories.map(category=><section key={category.id} style={{marginBottom:30}}>
-   <div style={{display:'flex',justifyContent:'space-between',alignItems:'end',gap:12,marginBottom:12}}><div><span className="studio-kicker">{category.resources.length} RESOURCES</span><h3 style={{fontSize:18,margin:'5px 0',color:isDark?'#f4f3ef':'inherit'}}>{category.label}</h3><p style={{fontSize:11,color:isDark?'#a1a1aa':'#888',margin:0}}>{category.description}</p></div></div>
-   <div data-theme={previewTheme} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10}}>
-     {category.resources.map(resource=><ResourceCard key={resource.id} resource={resource} category={category} selected={(selected[category.id]||[]).includes(resource.id)} onSelect={()=>setSelected(old=>({...old,[category.id]:(old[category.id]||[]).includes(resource.id)?old[category.id].filter(id=>id!==resource.id):[...(old[category.id]||[]),resource.id]}))} onClick={()=>navigate('/explore/foundations/'+category.id+'/'+resource.id)} isDark={isDark}/>)}
+  <LibrarySearch section="foundations" query={query} onQuery={q=>updateFilters(q,filter)}
+    categories={labels} category={filter} onCategory={label=>updateFilters(query,label)}
+    count={visible.reduce((n,row)=>n+row.resources.length,0)}
+    total={categories.reduce((n,c)=>n+c.resources.length,0)}
+    dark={isDark} onClear={()=>updateFilters('','')}/>
+  {visible.map(({category,resources})=><section key={category.id} style={{marginBottom:30}}>
+   <div style={{display:'flex',justifyContent:'space-between',alignItems:'end',gap:12,marginBottom:12}}><div><span className="studio-kicker">{resources.length} RESOURCES</span><h3 style={{fontSize:18,margin:'5px 0',color:isDark?'#f4f3ef':'inherit'}}>{category.label}</h3><p style={{fontSize:11,color:isDark?'#a1a1aa':'#888',margin:0}}>{category.description}</p></div></div>
+   <div data-theme={previewTheme} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))',gap:10}}>
+     {resources.map(resource=><ResourceCard key={resource.id} resource={resource} category={category} selected={(selected[category.id]||[]).includes(resource.id)} onSelect={()=>toggle(category.id,resource.id)} onClick={()=>navigate('/explore/foundations/'+category.id+'/'+resource.id+location.search,{state:{fromLibrary:true}})} isDark={isDark}/>)}
    </div>
    <div style={{display:'flex',justifyContent:'flex-end',marginTop:10}}>
      <button style={getButtonStyle(isDark)} disabled={!(selected[category.id]||[]).length} onClick={()=>{const selectedResources=category.resources.filter(r=>(selected[category.id]||[]).includes(r.id));const cssParts=selectedResources.map(r=>'/* '+r.name+' */\n'+resourceCss(category,loadResourceValues(category,r)));navigator.clipboard.writeText(cssParts.join('\n\n'));}}><Copy size={13}/> Copy selected CSS ({(selected[category.id]||[]).length})</button>
@@ -204,6 +231,7 @@ function resourceCss(category,values){
 }
 
 function ResourceDetail({category,resource}){
+ const location=useLocation();
  const navigate=useNavigate();
  const storageKey=resourceStorageKey(category,resource);
  const outlet=useOutletContext();const themeContext=useThemePreview();
@@ -250,7 +278,7 @@ function ResourceDetail({category,resource}){
  }
 
  return <div className="studio-page">
-  <button onClick={()=>navigate('/explore/foundations')} style={{...getButtonStyle(isDark),marginBottom:22}}><ArrowLeft size={14}/> All foundations</button>
+  <button onClick={()=>location.state?.fromLibrary?navigate(-1):navigate('/explore/foundations'+location.search)} style={{...getButtonStyle(isDark),marginBottom:22}}><ArrowLeft size={14}/> All foundations</button>
   <div className="section-index">[ FOUNDATIONS / {category.label.toUpperCase()} ]</div>
   <div className="studio-page-heading">
    <div><span className="studio-status">CUSTOMISABLE RESOURCE</span><h2>{resource.name}</h2></div>

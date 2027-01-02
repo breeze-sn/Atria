@@ -212,3 +212,27 @@ it('keeps bulk radius CSS aligned with saved radius names and values', () => {
     vi.unstubAllGlobals();
   }
 });
+
+it('returns from a foundation detail with filters and copy selections intact', () => {
+  render(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/explore/foundations']}>
+        <Routes>
+          <Route path="/explore/foundations" element={<Foundations />} />
+          <Route path="/explore/foundations/:categoryId/:resourceId" element={<Foundations />} />
+        </Routes>
+      </MemoryRouter>
+    </ThemeProvider>,
+  );
+  fireEvent.change(screen.getByLabelText('Search foundations'), { target: { value: 'color oceanic' } });
+  fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'Typography' } });
+  expect(screen.getByRole('status')).toHaveTextContent('No foundations match');
+  fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'Colour palettes' } });
+  fireEvent.click(screen.getByLabelText('Select Oceanic'));
+  fireEvent.click(screen.getByRole('button', { name: 'Open foundation Oceanic' }));
+  fireEvent.click(screen.getByRole('button', { name: 'All foundations' }));
+  expect(screen.getByLabelText('Select Oceanic')).toBeChecked();
+  expect(screen.getByLabelText('Search foundations')).toHaveValue('color oceanic');
+  expect(screen.getByLabelText('Filter by category')).toHaveValue('Colour palettes');
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+});

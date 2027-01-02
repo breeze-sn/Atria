@@ -133,3 +133,16 @@ it('preserves an intentionally empty workspace and exports an empty collection',
   render(<Tokens />);
   expect(screen.queryAllByRole('article')).toHaveLength(0);
 });
+
+it('searches collection and type and restores focus after viewing a token', () => {
+  render(<Tokens />);
+  search('semantic dimension');
+  const open = screen.getByRole('button', { name: 'Open token space.gap' });
+  fireEvent.click(open);
+  expect(screen.getByLabelText('Close token details')).toHaveFocus();
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  expect(open).toHaveFocus();
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+});
