@@ -35,3 +35,17 @@ describe('Components search and filters', () => {
     expect(cardCount()).toBe(10);
   });
 });
+
+it('finds components by category and state, then returns focus to the result', () => {
+  render(<Components />);
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'forms checked' } });
+  expect(cardCount()).toBe(1);
+  const open = screen.getByRole('button', { name: 'Open component Checkbox' });
+  fireEvent.click(open);
+  expect(screen.getByRole('region', { name: 'Component inspector' })).toHaveFocus();
+  fireEvent.click(screen.getByLabelText('Subscribe to product updates'));
+  expect(screen.getByLabelText(/PREVIEW STATE/)).toHaveValue('Checked');
+  fireEvent.click(screen.getByRole('button', { name: 'Back to results' }));
+  expect(open).toHaveFocus();
+  expect(cardCount()).toBe(1);
+});
