@@ -126,7 +126,7 @@ function FoundationsLibrary(){
   <h1 className="sr-only">Foundations</h1>
   <div className="section-index">[ STUDIO / FOUNDATIONS ]</div>
   <div className="studio-page-heading">
-   <div><span className="studio-status">DESIGN RESOURCE LIBRARY</span><h2>Foundations</h2></div>
+   <div><span className="studio-status">DESIGN RESOURCE LIBRARY</span><h2>Foundations</h2><a className="usage-link" href="/docs#foundations">Usage guide</a></div>
   </div>
   <p style={{fontSize:13,color:isDark?'#a1a1aa':'#777',lineHeight:1.7,maxWidth:600,margin:'8px 0 28px'}}>Explore ready-to-use foundations for your next product. Open any resource to customise its values, copy them or export them for your project.</p>
   {categories.map(category=><section key={category.id} style={{marginBottom:30}}>

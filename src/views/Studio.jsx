@@ -254,7 +254,7 @@ export default function Studio() {
       return <div className={'builder-canvas-item'+(draggingId===x.id?' dragging':'')} key={x.id} style={{left,top}} onPointerDown={e=>startDrag(e,x,i)}><Preview item={x} active={selectedId===x.id} onSelect={()=>setSelectedId(x.id)}/></div>;
      })}</div>:<div className="builder-empty-canvas" ref={canvasItemsRef}><SquaresFour size={28}/><b>Your canvas is empty</b><span>Choose a component or drag one here.</span></div>}
     </div></div>
-    <div className="builder-main-foot"><span>LOCAL WORKSPACE</span><span role="status">{storageError||'Save to keep your work in this browser'}</span></div>
+    <div className="builder-main-foot"><a className="usage-link" href="/docs#studio" target="_blank" rel="noopener noreferrer">Export guide <span className="sr-only">(opens in new tab)</span></a><span role="status">{storageError||'Save to keep your work in this browser'}</span></div>
    </main>
    <aside className="builder-right" id="builder-inspector" aria-label="Inspector"><div className="builder-inspector-head"><span>INSPECTOR</span><b>{selected?.name||'No selection'}</b><button className="builder-inspector-dismiss" type="button" aria-label="Return to canvas" onClick={()=>{setMobileView('canvas');inspectorToggle.current?.focus();}}>Close <X size={14}/></button></div>
     {selected?<div className="builder-inspector-content">

@@ -1,4 +1,8 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import UsageGuide from './components/UsageGuide.jsx'
+import { library } from './data/componentLibrary.js'
+import { guides, examples } from './data/usageGuides.js'
+import { Link, useLocation } from 'react-router-dom'
 import { useThemePreview } from './context/ThemeContext.jsx'
 import {
   ArrowUpRight,
@@ -186,8 +190,34 @@ function DocumentationCard({ item }) {
   )
 }
 
+function focusGuide(section) {
+  if (!groups.some(group => group.id === section)) return
+  const target = document.getElementById(section)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+}
+
 export default function Docs() {
   const { previewTheme } = useThemePreview()
+
+  const { hash } = useLocation()
+  const [section, componentId] = hash.slice(1).split('/')
+  const [query, setQuery] = useState('')
+  const term = query.trim().toLowerCase()
+  const results = [
+    ...groups.map(group => ({
+      title: group.title, id: group.id,
+      text: [group.description, guides[group.id]?.steps, ...group.items.map(item => item.title)].join(' '),
+    })),
+    ...library.map(item => ({
+      title: item.name, id: 'components/' + item.id,
+      text: [item.category, ...item.variants, examples[item.id].api, examples[item.id].name].join(' '),
+    })),
+  ].filter(entry => (entry.title + ' ' + entry.text).toLowerCase().includes(term))
+
+  useEffect(() => {
+    focusGuide(section)
+  }, [section, componentId])
 
   return (
     <main className="docs-page" data-theme={previewTheme}>
@@ -233,9 +263,7 @@ export default function Docs() {
           </h1>
 
           <p className="hero-description">
-            Explore the documentation behind Atria, from getting started
-            and design foundations to reusable components and the Studio
-            workspace.
+            Run Atria locally, apply design tokens and copy React examples into your project.
           </p>
 
           <div className="docs-hero-actions">
@@ -263,13 +291,17 @@ export default function Docs() {
       </section>
 
       <section className="docs-jump shell" aria-label="Documentation sections">
-        <span>JUMP TO</span>
-
-        {groups.map(group => (
-          <a key={group.id} href={`#${group.id}`}>
-            {group.title}
-          </a>
-        ))}
+        <label htmlFor="guide-search">Find a guide or component</label>
+        <input id="guide-search" type="search" placeholder="Try typography, badge or disabled" value={query} onChange={event => setQuery(event.target.value)} />
+        {term && <button type="button" onClick={() => { setQuery(''); document.getElementById('guide-search').focus() }}>Clear search</button>}
+        <div className="guide-results">
+          <span aria-live="polite">{term ? results.length ? results.length + ' matches' : 'No matches. Try a component name or clear search.' : 'Jump to'}</span>
+          {(term ? results : groups).map(entry => (
+            <Link key={entry.id} to={'#' + entry.id} onClick={() => {
+              if (hash === '#' + entry.id) focusGuide(section)
+            }}>{entry.title}</Link>
+          ))}
+        </div>
       </section>
 
       <section className="docs-library">
@@ -289,6 +321,8 @@ export default function Docs() {
             <section
               className="docs-group"
               id={group.id}
+              aria-label={group.title}
+              tabIndex={-1}
               key={group.id}
             >
               <div className="docs-group-heading">
@@ -300,13 +334,13 @@ export default function Docs() {
                 </div>
               </div>
 
-              <div className="docs-card-grid">
-                {group.items.map(item => (
-                  <DocumentationCard
-                    key={item.title}
-                    item={item}
-                  />
-                ))}
+              <div className="guide-body">
+                <UsageGuide id={group.id} componentId={componentId} />
+                <div className="docs-card-grid">
+                  {group.items.map(item => (
+                    <DocumentationCard key={item.title} item={item} />
+                  ))}
+                </div>
               </div>
             </section>
           ))}
